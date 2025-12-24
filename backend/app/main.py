@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .api.routes import router
 from .api.streaming import streaming_router
+from .api.governance import governance_router
 from .services.cache_service import CacheService
 from .services.vector_store import VectorStore
 from .services.embedding_service import EmbeddingService
@@ -21,6 +22,11 @@ from .agents.orchestrator import AgentOrchestrator
 from .security.audit_logger import AuditLogger
 from .security.privacy_guard import PrivacyGuard
 from .security.hipaa_compliance import HIPAACompliance
+from .security.gdpr_compliance import GDPRComplianceService
+from .governance.governance_score import GovernanceScorer
+from .governance.fairness import FairnessMonitor
+from .governance.model_card import ModelCardGenerator
+from .governance.compliance_manifest import ComplianceManifestService
 
 
 settings = get_settings()
@@ -67,10 +73,30 @@ async def lifespan(app: FastAPI):
         audit_logger=audit_logger
     )
 
-    print("\n[7/8] Initializing cache service...")
+    print("\n[7/11] Initializing cache service...")
     cache_service = CacheService()
 
-    print("\n[8/8] Initializing paper ingestion pipeline...")
+    print("\n[8/11] Initializing governance services...")
+    governance_scorer = GovernanceScorer(system_name="DeLARSify", version="1.0.0")
+    fairness_monitor = FairnessMonitor()
+    model_card_generator = ModelCardGenerator()
+    manifest_service = ComplianceManifestService()
+
+    # Generate model cards
+    model_cards = {
+        "llm": model_card_generator.create_llm_card(settings.ollama_model),
+        "embedding": model_card_generator.create_embedding_card(settings.embedding_model),
+    }
+
+    print("\n[9/11] Initializing GDPR compliance service...")
+    gdpr_service = GDPRComplianceService()
+
+    print("\n[10/11] Running initial governance checks...")
+    initial_checks = governance_scorer.run_automated_checks()
+    initial_report = governance_scorer.generate_report(initial_checks)
+    print(f"  - Governance Score: {initial_report.overall_score}/100 (Grade: {initial_report.grade})")
+
+    print("\n[11/11] Initializing paper ingestion pipeline...")
     pipeline = PaperIngestionPipeline(
         papers_directory=settings.papers_directory,
         embedding_service=embedding_service,
@@ -95,12 +121,21 @@ async def lifespan(app: FastAPI):
     app.state.hipaa_compliance = hipaa_compliance
     app.state.cache_service = cache_service
 
+    # Governance services
+    app.state.governance_scorer = governance_scorer
+    app.state.fairness_monitor = fairness_monitor
+    app.state.model_cards = model_cards
+    app.state.manifest_service = manifest_service
+    app.state.gdpr_service = gdpr_service
+
     print("\n" + "=" * 50)
     print("DeLARSify RAG Backend Ready!")
     print(f"  - Papers processed: {stats['papers_processed']}")
     print(f"  - Total chunks: {stats['vector_store_count']}")
     print(f"  - Ollama model: {settings.ollama_model}")
     print(f"  - Embedding model: {settings.embedding_model}")
+    print(f"  - Governance Score: {initial_report.overall_score}/100 ({initial_report.grade})")
+    print("  - METRIS Integration: /api/governance/metris-summary")
     print("=" * 50 + "\n")
 
     yield  # Application runs here
@@ -163,6 +198,7 @@ app.add_middleware(
 # Include API routes
 app.include_router(router)
 app.include_router(streaming_router)  # Streaming endpoints for zero-latency
+app.include_router(governance_router, prefix="/api")  # Governance/METRIS endpoints
 
 
 # For running with uvicorn directly
