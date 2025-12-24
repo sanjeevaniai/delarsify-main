@@ -27,6 +27,10 @@ from .governance.governance_score import GovernanceScorer
 from .governance.fairness import FairnessMonitor
 from .governance.model_card import ModelCardGenerator
 from .governance.compliance_manifest import ComplianceManifestService
+from .compliance.india_dpdp import IndiaDPDPCompliance
+from .compliance.eu_ai_act import EUAIActCompliance
+from .compliance.regional import RegionalComplianceService
+from .api.compliance import compliance_router
 
 
 settings = get_settings()
@@ -88,15 +92,26 @@ async def lifespan(app: FastAPI):
         "embedding": model_card_generator.create_embedding_card(settings.embedding_model),
     }
 
-    print("\n[9/11] Initializing GDPR compliance service...")
+    print("\n[9/14] Initializing GDPR compliance service...")
     gdpr_service = GDPRComplianceService()
 
-    print("\n[10/11] Running initial governance checks...")
+    print("\n[10/14] Initializing India DPDP compliance...")
+    india_compliance = IndiaDPDPCompliance()
+
+    print("\n[11/14] Initializing EU AI Act compliance...")
+    eu_compliance = EUAIActCompliance()
+
+    print("\n[12/14] Initializing regional compliance service...")
+    regional_compliance = RegionalComplianceService()
+    regional_compliance.set_india_service(india_compliance)
+    regional_compliance.set_eu_service(eu_compliance)
+
+    print("\n[13/14] Running initial governance checks...")
     initial_checks = governance_scorer.run_automated_checks()
     initial_report = governance_scorer.generate_report(initial_checks)
     print(f"  - Governance Score: {initial_report.overall_score}/100 (Grade: {initial_report.grade})")
 
-    print("\n[11/11] Initializing paper ingestion pipeline...")
+    print("\n[14/14] Initializing paper ingestion pipeline...")
     pipeline = PaperIngestionPipeline(
         papers_directory=settings.papers_directory,
         embedding_service=embedding_service,
@@ -128,6 +143,11 @@ async def lifespan(app: FastAPI):
     app.state.manifest_service = manifest_service
     app.state.gdpr_service = gdpr_service
 
+    # Regional compliance services
+    app.state.india_compliance = india_compliance
+    app.state.eu_compliance = eu_compliance
+    app.state.regional_compliance = regional_compliance
+
     print("\n" + "=" * 50)
     print("DeLARSify RAG Backend Ready!")
     print(f"  - Papers processed: {stats['papers_processed']}")
@@ -136,6 +156,7 @@ async def lifespan(app: FastAPI):
     print(f"  - Embedding model: {settings.embedding_model}")
     print(f"  - Governance Score: {initial_report.overall_score}/100 ({initial_report.grade})")
     print("  - METRIS Integration: /api/governance/metris-summary")
+    print("  - Regional Compliance: /api/compliance/global")
     print("=" * 50 + "\n")
 
     yield  # Application runs here
@@ -199,6 +220,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(streaming_router)  # Streaming endpoints for zero-latency
 app.include_router(governance_router, prefix="/api")  # Governance/METRIS endpoints
+app.include_router(compliance_router, prefix="/api")  # Regional compliance endpoints
 
 
 # For running with uvicorn directly
