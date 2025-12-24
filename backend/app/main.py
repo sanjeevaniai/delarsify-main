@@ -10,6 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .api.routes import router
+from .api.streaming import streaming_router
+from .services.cache_service import CacheService
 from .services.vector_store import VectorStore
 from .services.embedding_service import EmbeddingService
 from .services.ollama_service import OllamaService
@@ -65,7 +67,10 @@ async def lifespan(app: FastAPI):
         audit_logger=audit_logger
     )
 
-    print("\n[7/7] Initializing paper ingestion pipeline...")
+    print("\n[7/8] Initializing cache service...")
+    cache_service = CacheService()
+
+    print("\n[8/8] Initializing paper ingestion pipeline...")
     pipeline = PaperIngestionPipeline(
         papers_directory=settings.papers_directory,
         embedding_service=embedding_service,
@@ -88,6 +93,7 @@ async def lifespan(app: FastAPI):
     app.state.audit_logger = audit_logger
     app.state.privacy_guard = privacy_guard
     app.state.hipaa_compliance = hipaa_compliance
+    app.state.cache_service = cache_service
 
     print("\n" + "=" * 50)
     print("DeLARSify RAG Backend Ready!")
@@ -156,6 +162,7 @@ app.add_middleware(
 
 # Include API routes
 app.include_router(router)
+app.include_router(streaming_router)  # Streaming endpoints for zero-latency
 
 
 # For running with uvicorn directly
