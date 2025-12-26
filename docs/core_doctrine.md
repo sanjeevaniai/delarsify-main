@@ -183,9 +183,36 @@ And it is exactly why DeLARSify must be built by — and for — people who have
 
 ---
 
-## Important Disclaimer
+## A Contribution to the Field
 
-This Core Doctrine describes an educational framework for understanding LARS symptoms. It does NOT constitute medical advice, diagnosis, or treatment recommendations. The multi-modal approach is presented as an educational model to help patients understand the interconnected nature of their symptoms and have more informed conversations with their healthcare providers.
+This framework is shared openly with the medical and research community, in the hope that it may be useful.
+
+These observations from lived experience may:
+
+- Offer patterns worth investigating in formal studies
+- Complement clinical knowledge with patient perspective
+- Provide a starting point for research discussions
+- Help future LARS patients benefit sooner
+
+**To Researchers and Clinicians:**
+
+This is what one patient observed over 18 months of recovery. Some patterns may align with clinical experience. Others may warrant formal study. All are offered in a spirit of collaboration.
+
+The patterns documented here—multi-modal symptom coupling, hydration-LARS amplification, system-state thinking—are shared freely for clinical consideration.
+
+We warmly invite:
+- Feedback on whether these patterns resonate clinically
+- Collaboration on formal studies where appropriate
+- Partnership to improve LARS patient education
+- Any way we can work together to help patients
+
+This is offered with gratitude to the clinicians who saved a life, and with hope for those who will follow this path.
+
+---
+
+## Disclaimer
+
+This Core Doctrine describes observations and an educational framework from lived experience. It does NOT constitute medical advice, diagnosis, or treatment recommendations. Individual patients should always consult their healthcare providers. The patterns described here are offered as research hypotheses for clinical investigation, not as established medical guidance.
 
 **Always consult your healthcare provider for medical decisions.**
 
