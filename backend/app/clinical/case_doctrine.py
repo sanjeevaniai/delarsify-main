@@ -1,12 +1,17 @@
 """DeLARSify Case Doctrine System.
 
-Clinical patterns derived from lived experience, not retrospective theory.
-These cases form the core intelligence for LARS Manager triage
-and AMA explainability.
+Educational patterns derived from patient experience to support
+informed conversations with healthcare providers.
+
+IMPORTANT DISCLAIMER:
+    This system provides EDUCATION, not medical advice.
+    Always consult your healthcare provider before making
+    any decisions about your health.
 
 Design Principle:
     DeLARSify does not replace doctors.
-    It replaces fear with physiology.
+    It helps patients understand their bodies better
+    to have more informed conversations with their care team.
 """
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -18,21 +23,21 @@ from pathlib import Path
 
 
 class CaseCategory(str, Enum):
-    """Categories of case doctrines."""
-    AMPLIFICATION = "amplification"  # Symptom amplifiers (not new pathology)
+    """Categories of educational case patterns."""
+    AMPLIFICATION = "amplification"  # When symptoms feel worse than the cause
     PATTERN = "pattern"  # Recognized symptom patterns
-    TRIGGER = "trigger"  # Known triggers for LARS flares
-    RESOLUTION = "resolution"  # Proven resolution pathways
-    RED_FLAG = "red_flag"  # True emergencies vs false alarms
+    TRIGGER = "trigger"  # Known triggers for symptom flares
+    EDUCATION = "education"  # Educational content
+    RED_FLAG = "red_flag"  # When to definitely seek care
 
 
-class EscalationLevel(str, Enum):
-    """Escalation recommendation levels."""
-    SELF_MANAGE = "self_manage"  # Safe to manage at home
-    MONITOR = "monitor"  # Watch with timed reassessment
-    CONSULT = "consult"  # Non-urgent medical consultation
-    URGENT = "urgent"  # Same-day medical attention
-    EMERGENCY = "emergency"  # Immediate ER
+class GuidanceLevel(str, Enum):
+    """Guidance levels - NOT treatment recommendations."""
+    EDUCATIONAL = "educational"  # Information to understand what's happening
+    DISCUSS_WITH_DOCTOR = "discuss_with_doctor"  # Topics to raise with provider
+    SEEK_GUIDANCE = "seek_guidance"  # Recommend contacting healthcare provider
+    SEEK_CARE_SOON = "seek_care_soon"  # Recommend same-day medical contact
+    SEEK_CARE_NOW = "seek_care_now"  # Recommend immediate medical attention
 
 
 class SymptomDomain(str, Enum):
@@ -46,456 +51,422 @@ class SymptomDomain(str, Enum):
 
 @dataclass
 class ClinicalPattern:
-    """A clinical pattern within a case doctrine."""
+    """An educational pattern within a case doctrine."""
     symptom: str
     domain: SymptomDomain
     description: str
-    physiology: str  # Why this happens
-    typically_mistaken_for: list[str]
-    actual_cause: str
+    physiology: str  # Why this happens - educational
+    commonly_confused_with: list[str]
+    understanding: str  # What patients should understand
 
 
 @dataclass
-class InterventionStep:
-    """A step in an intervention protocol."""
+class EducationalInsight:
+    """An educational insight to discuss with healthcare provider."""
     order: int
-    action: str
-    rationale: str
-    timing: str
-    avoid: list[str] = field(default_factory=list)
-    expected_response: str = ""
+    insight: str
+    why_it_matters: str
+    questions_for_doctor: list[str] = field(default_factory=list)
+    what_to_monitor: str = ""
 
 
 @dataclass
-class EscalationThreshold:
-    """When to escalate despite intervention."""
+class SeekCareIndicator:
+    """Indicators for when to contact healthcare provider."""
     condition: str
     timeframe: str
-    action: EscalationLevel
-    rationale: str
+    guidance: GuidanceLevel
+    why_important: str
 
 
 @dataclass
 class CaseDoctrine:
-    """A case doctrine - clinical knowledge from lived experience."""
+    """A case doctrine - educational knowledge from patient experience.
+
+    DISCLAIMER: This is educational content only, not medical advice.
+    Always consult your healthcare provider for medical decisions.
+    """
     case_id: str
     title: str
     category: CaseCategory
 
     # Context
     summary: str
-    why_exists: str
+    educational_purpose: str
 
-    # Patient context
-    patient_context: dict  # History, baseline, etc.
-    trigger_event: dict  # What triggered this episode
+    # Disclaimer (always included)
+    disclaimer: str = """
+        This information is for educational purposes only and does not
+        constitute medical advice. Every person's situation is different.
+        Always consult your healthcare provider before making any decisions
+        about your health or changing your care plan.
+    """
 
-    # Clinical patterns
-    symptom_cluster: list[ClinicalPattern]
-    why_looks_dangerous: list[str]
-    why_not_dangerous: list[str]
+    # Patient context - for pattern recognition
+    typical_context: dict = field(default_factory=dict)
+    trigger_context: dict = field(default_factory=dict)
 
-    # Root cause
-    root_cause_analysis: list[dict]
-    missing_variable: str  # The key insight
+    # Educational patterns
+    symptom_patterns: list[ClinicalPattern] = field(default_factory=list)
+    why_this_can_feel_alarming: list[str] = field(default_factory=list)
+    understanding_the_physiology: list[str] = field(default_factory=list)
 
-    # Intervention
-    intervention_steps: list[InterventionStep]
-    expected_outcome: dict
+    # Root cause education
+    physiological_explanation: list[dict] = field(default_factory=list)
+    key_insight: str = ""  # The educational takeaway
 
-    # Escalation rules
-    escalation_thresholds: list[EscalationThreshold]
+    # Educational content (NOT treatment recommendations)
+    educational_insights: list[EducationalInsight] = field(default_factory=list)
+    questions_for_your_doctor: list[str] = field(default_factory=list)
 
-    # Product integration
-    lars_manager_rule: dict  # Rule module for LARS Manager
-    ama_explainability: dict  # Education layer for AMA
+    # When to seek care (always conservative)
+    seek_care_indicators: list[SeekCareIndicator] = field(default_factory=list)
+
+    # For patient education
+    patient_education: dict = field(default_factory=dict)
 
     # Metadata
-    tags: list[str]
-    created_at: str
-    source: str = "lived_experience"
-    validated: bool = True
+    tags: list[str] = field(default_factory=list)
+    created_at: str = ""
+    source: str = "patient_experience"
+    clinically_reviewed: bool = False  # Requires clinical review before use
 
 
 # ============================================================
-# CASE 001: Hydration Failure as LARS Symptom Amplifier
+# CASE 001: Understanding Hydration and LARS Symptom Intensity
 # ============================================================
 
-CASE_001_HYDRATION_AMPLIFIER = CaseDoctrine(
+CASE_001_HYDRATION_EDUCATION = CaseDoctrine(
     case_id="CASE_001",
-    title="Hydration Failure as a LARS Symptom Amplifier",
-    category=CaseCategory.AMPLIFICATION,
+    title="Understanding How Hydration Quality Affects LARS Symptoms",
+    category=CaseCategory.EDUCATION,
 
     summary="""
-    Dehydration + systemic inflammation can mimic severe LARS complications.
-    Targeted education + self-triage can safely reverse symptoms at home.
-    This case documents how to reduce unnecessary escalation without increasing risk.
+    This educational case helps patients understand how dehydration
+    during illness can amplify LARS symptoms, making them feel more
+    severe than the underlying cause. Understanding this pattern can
+    help patients have better conversations with their healthcare providers.
     """,
 
-    why_exists="""
-    LARS patients are frequently escalated to emergency or specialist care
-    for symptom clusters that are not primary pathology, but amplified physiology.
-    This is core to DeLARSify's philosophy: Reduce unnecessary escalation
-    without increasing risk.
+    educational_purpose="""
+    Many LARS patients experience intense symptom flares during illness
+    that can feel alarming. Understanding the role of electrolyte balance
+    (not just fluid intake) can help patients:
+    1. Recognize this pattern when it occurs
+    2. Have informed discussions with their healthcare provider
+    3. Know when to seek medical attention
+
+    This is NOT guidance on self-treatment. Always consult your doctor.
     """,
 
-    patient_context={
-        "history": "Low Anterior Resection (LAR)",
-        "baseline": [
-            "Sensitive gut",
-            "Reduced rectal reservoir",
-            "Heightened visceral awareness"
+    typical_context={
+        "patient_background": "History of Low Anterior Resection (LAR)",
+        "baseline_characteristics": [
+            "Sensitive gut response",
+            "Reduced rectal reservoir capacity",
+            "Heightened awareness of bowel sensations"
         ],
-        "exclusions": [
-            "No active infection diagnosed at onset",
-            "No recent NSAID use",
-            "No known liver disease"
-        ]
+        "note": "Every patient is different. Discuss your specific situation with your doctor."
     },
 
-    trigger_event={
-        "primary": "Acute viral illness (flu-like)",
+    trigger_context={
+        "common_scenario": "Acute illness with reduced oral intake",
         "contributing_factors": [
-            "Markedly reduced oral intake for ~48 hours",
-            "Only plain water sips, no electrolytes",
-            "Minimal food intake"
-        ]
+            "Reduced eating and drinking during illness",
+            "Drinking only plain water without electrolytes",
+            "Fever or sweating increasing fluid losses"
+        ],
+        "important": "If you're ill and unable to maintain intake, contact your healthcare provider."
     },
 
-    symptom_cluster=[
+    symptom_patterns=[
         ClinicalPattern(
-            symptom="Severe diffuse body pain ('bone ache')",
+            symptom="Widespread body discomfort",
             domain=SymptomDomain.SYSTEMIC,
-            description="Intense pain throughout body including jaw, temples, joints, spine",
-            physiology="Electrolyte depletion causes nervous system hypersensitization",
-            typically_mistaken_for=["Infection", "Surgical complication", "Obstruction"],
-            actual_cause="Functional dehydration with electrolyte imbalance"
+            description="Diffuse aching that can affect multiple areas",
+            physiology="Electrolyte changes can affect nerve sensitivity",
+            commonly_confused_with=["Infection symptoms", "Worsening condition"],
+            understanding="This pattern is recognized in dehydration; discuss with your doctor"
         ),
         ClinicalPattern(
-            symptom="Severe nausea after minimal food",
+            symptom="Increased nausea",
             domain=SymptomDomain.GI,
-            description="Unable to tolerate even small amounts of food",
-            physiology="Gut motility suppression from dehydration",
-            typically_mistaken_for=["Obstruction", "Ileus", "Medication intolerance"],
-            actual_cause="Slowed motility from electrolyte depletion"
+            description="Difficulty tolerating food or fluids",
+            physiology="Gut motility can slow when dehydrated",
+            commonly_confused_with=["Bowel obstruction", "Medication side effects"],
+            understanding="Your doctor can help determine the cause"
         ),
         ClinicalPattern(
-            symptom="Gas accumulation with continuous flatulence",
+            symptom="Increased gas and bloating",
             domain=SymptomDomain.GI,
-            description="Trapped gas causing discomfort and distension",
-            physiology="Reduced peristalsis = gas trapping; LARS amplifies awareness",
-            typically_mistaken_for=["Partial obstruction", "Ileus"],
-            actual_cause="Functional slowdown, not mechanical blockage"
+            description="Trapped gas causing discomfort",
+            physiology="Slowed gut movement can cause gas accumulation",
+            commonly_confused_with=["Partial blockage", "Worsening LARS"],
+            understanding="Gas that eventually passes is different from complete obstruction"
         ),
         ClinicalPattern(
-            symptom="Extreme weakness",
+            symptom="Fatigue and weakness",
             domain=SymptomDomain.SYSTEMIC,
-            description="Profound fatigue and inability to function",
-            physiology="Electrolyte imbalance + viral illness + poor intake",
-            typically_mistaken_for=["Severe infection", "Sepsis"],
-            actual_cause="Compound effect of dehydration and inflammation"
+            description="Feeling unusually weak or tired",
+            physiology="Multiple factors during illness contribute to fatigue",
+            commonly_confused_with=["Severe infection", "Serious complication"],
+            understanding="Fatigue during illness is common; persistent or severe fatigue needs evaluation"
         ),
         ClinicalPattern(
-            symptom="High distress and perceived loss of control",
+            symptom="Anxiety about symptoms",
             domain=SymptomDomain.PSYCHOLOGICAL,
-            description="Anxiety and fear due to symptom intensity",
-            physiology="LARS patients have heightened visceral awareness post-surgery",
-            typically_mistaken_for=["Panic attack", "Anxiety disorder"],
-            actual_cause="Appropriate response to amplified signals; needs education not dismissal"
+            description="Worry or fear about what symptoms mean",
+            physiology="LARS patients often have heightened body awareness",
+            commonly_confused_with=["'Just anxiety'", "Overreaction"],
+            understanding="Your concerns are valid. Discuss them with your healthcare provider."
         )
     ],
 
-    why_looks_dangerous=[
-        "Severe pain + nausea typically triggers 'see a doctor / ER' advice",
-        "Gas + minimal output suggests obstruction in clinical protocols",
-        "Diffuse pain pattern raises concern for systemic infection",
-        "LARS history makes every GI symptom feel potentially surgical"
+    why_this_can_feel_alarming=[
+        "The combination of symptoms can feel overwhelming",
+        "Past experiences may create worry about complications",
+        "It can be hard to know what's 'normal' during illness",
+        "LARS makes GI symptoms feel more significant"
     ],
 
-    why_not_dangerous=[
-        "No fever indicating active infection",
-        "No absolute constipation (some output present)",
-        "No abdominal rigidity or rebound tenderness",
-        "Symptoms respond to simple intervention",
-        "Pattern matches dehydration physiology exactly"
+    understanding_the_physiology=[
+        "Electrolyte balance affects how nerves function",
+        "Dehydration can slow gut motility temporarily",
+        "LARS patients may feel these effects more intensely",
+        "Understanding this can reduce fear, but doesn't replace medical evaluation"
     ],
 
-    root_cause_analysis=[
+    physiological_explanation=[
         {
-            "factor": "Functional dehydration",
-            "explanation": """
-            Plain water without sodium = poor intravascular retention.
-            Viral illness increased insensible losses (fever, respiration).
-            Reduced intake compounded electrolyte depletion.
-            Result: Nervous system hypersensitization, gut motility suppression,
-            pain amplification across cranial and spinal nerves.
+            "concept": "Electrolyte balance",
+            "educational_content": """
+            When we're ill and not eating/drinking normally, we lose not just
+            water but also important salts (electrolytes). Plain water alone
+            doesn't replace these. This is why oral rehydration solutions
+            exist - they contain the right balance of water, salt, and sugar.
+
+            Ask your doctor: "What's the best way for me to stay hydrated
+            when I'm ill, given my LARS?"
             """
         },
         {
-            "factor": "LARS amplification",
-            "explanation": """
-            Post-LAR physiology includes:
-            - Reduced rectal buffering capacity
-            - Heightened awareness of gas and stool movement
-            - Faster transition from gas → urgency → distress
-            This made normal dehydration effects feel pathological.
+            "concept": "LARS and symptom perception",
+            "educational_content": """
+            After LAR surgery, many patients have heightened awareness of
+            gut sensations. This isn't imaginary - it's a real physiological
+            change. It means that symptoms which might be mild for others
+            can feel more intense for LARS patients.
+
+            Ask your doctor: "How does my LARS affect how I experience
+            symptoms during illness?"
             """
         },
         {
-            "factor": "Gut restart sequence",
-            "explanation": """
-            Observed sequence:
-            1. Dehydration → slowed motility → gas trapping
-            2. Electrolyte repletion → coordinated peristalsis resumes
-            3. Gas resolves → small bowel movement occurs
-            This sequence RULES OUT obstruction and confirms functional slowdown.
+            "concept": "When the gut 'restarts'",
+            "educational_content": """
+            When dehydrated, the gut can slow down. As hydration improves,
+            normal movement typically resumes. Patients often notice
+            increased gas passage, then a bowel movement. This sequence
+            suggests the slowdown was functional, not a blockage.
+
+            Ask your doctor: "What signs should I look for that suggest
+            my gut function is returning to normal?"
             """
         }
     ],
 
-    missing_variable="Hydration QUALITY, not hydration quantity",
+    key_insight="""
+    The quality of hydration (electrolytes, not just water) may matter
+    as much as quantity. This is an important topic to discuss with
+    your healthcare provider, especially for managing illness with LARS.
+    """,
 
-    intervention_steps=[
-        InterventionStep(
+    educational_insights=[
+        EducationalInsight(
             order=1,
-            action="Pain + inflammation control with Acetaminophen (Tylenol)",
-            rationale="Reduces prostaglandin-mediated pain amplification",
-            timing="Standard therapeutic dose",
-            avoid=["NSAIDs (can worsen gut issues)", "Opioids (slow motility further)"],
-            expected_response="Pain reduction within 30-60 minutes"
-        ),
-        InterventionStep(
-            order=2,
-            action="Oral rehydration solution (ORS)",
-            rationale="Correct electrolyte balance, not just fluid volume",
-            timing="Small, frequent sips over 2-4 hours",
-            avoid=[
-                "Plain water only (poor retention)",
-                "Large volumes at once (nausea)",
-                "Sugary drinks without salt",
-                "Forced food intake"
+            insight="Electrolyte-containing fluids may help more than plain water",
+            why_it_matters="Your body needs both water AND salts to function properly",
+            questions_for_doctor=[
+                "What type of fluids do you recommend when I'm ill?",
+                "Should I keep oral rehydration solution at home?",
+                "Are there any fluids I should avoid with my LARS?"
             ],
-            expected_response="Reduced systemic symptoms, improved clarity"
+            what_to_monitor="How you feel after different types of fluids"
         ),
-        InterventionStep(
+        EducationalInsight(
+            order=2,
+            insight="Small, frequent sips may be better tolerated than large amounts",
+            why_it_matters="Nausea can make it hard to drink; pacing may help",
+            questions_for_doctor=[
+                "How much fluid should I aim for when I'm struggling to drink?",
+                "At what point should I call you if I can't keep fluids down?"
+            ],
+            what_to_monitor="Whether small sips are staying down"
+        ),
+        EducationalInsight(
             order=3,
-            action="Wait for gut restart signs",
-            rationale="Peristalsis will resume as hydration improves",
-            timing="2-6 hours after intervention",
-            avoid=["Laxatives", "Enemas", "Forcing bowel movement"],
-            expected_response="Gas passage followed by small bowel movement"
+            insight="Symptoms may improve as hydration improves",
+            why_it_matters="This can help you understand what you're experiencing",
+            questions_for_doctor=[
+                "How long should I try hydration before calling you?",
+                "What symptoms should prompt me to seek care regardless?"
+            ],
+            what_to_monitor="Any change in symptoms over time"
         ),
-        InterventionStep(
+        EducationalInsight(
             order=4,
-            action="Gradual food reintroduction",
-            rationale="Start with easily digestible foods",
-            timing="After nausea resolves and some output occurs",
-            avoid=["Heavy meals", "High-fiber foods initially", "Dairy if sensitive"],
-            expected_response="Tolerated intake without nausea return"
+            insight="Complete lack of gas or stool is different from reduced output",
+            why_it_matters="True obstruction is a medical emergency; reduced output during illness is common",
+            questions_for_doctor=[
+                "What's the difference between reduced output and obstruction?",
+                "How long without output should I wait before calling?"
+            ],
+            what_to_monitor="Whether any gas or stool is passing at all"
         )
     ],
 
-    expected_outcome={
-        "timeline": "Within hours (2-6 hours)",
-        "signs_of_success": [
-            "Pain significantly reduced",
-            "Nausea resolved",
-            "Gas stopped → bowel movement occurred",
-            "System stabilized without escalation",
-            "No red flags emerged"
-        ]
-    },
+    questions_for_your_doctor=[
+        "What should I do when I get sick and can't eat/drink normally?",
+        "What type of fluids are best for me with my LARS?",
+        "What symptoms during illness should prompt me to call you?",
+        "Should I have any supplies at home for managing illness with LARS?",
+        "How can I tell the difference between 'normal sick' and 'something wrong'?",
+        "Is there a LARS-specific sick day plan we should create together?"
+    ],
 
-    escalation_thresholds=[
-        EscalationThreshold(
-            condition="No improvement after 6 hours of proper hydration",
-            timeframe="6 hours",
-            action=EscalationLevel.CONSULT,
-            rationale="If hydration doesn't help, other causes need evaluation"
+    seek_care_indicators=[
+        SeekCareIndicator(
+            condition="Fever above 38.5°C (101.3°F)",
+            timeframe="Contact provider promptly",
+            guidance=GuidanceLevel.SEEK_GUIDANCE,
+            why_important="Fever may indicate infection requiring evaluation"
         ),
-        EscalationThreshold(
-            condition="Fever develops (>38.5°C / 101.3°F)",
-            timeframe="Immediate",
-            action=EscalationLevel.URGENT,
-            rationale="Indicates possible infection requiring assessment"
+        SeekCareIndicator(
+            condition="No gas or stool passing for over 24 hours",
+            timeframe="Contact provider same day",
+            guidance=GuidanceLevel.SEEK_CARE_SOON,
+            why_important="Complete obstruction needs prompt evaluation"
         ),
-        EscalationThreshold(
-            condition="Absolute constipation (no gas or stool >24h)",
-            timeframe="24 hours",
-            action=EscalationLevel.URGENT,
-            rationale="May indicate true obstruction"
-        ),
-        EscalationThreshold(
-            condition="Severe abdominal distension with rigidity",
-            timeframe="Immediate",
-            action=EscalationLevel.EMERGENCY,
-            rationale="Signs of peritonitis or perforation"
-        ),
-        EscalationThreshold(
+        SeekCareIndicator(
             condition="Blood in stool or vomit",
-            timeframe="Immediate",
-            action=EscalationLevel.EMERGENCY,
-            rationale="GI bleeding requires immediate evaluation"
+            timeframe="Seek care immediately",
+            guidance=GuidanceLevel.SEEK_CARE_NOW,
+            why_important="Bleeding requires immediate medical evaluation"
         ),
-        EscalationThreshold(
-            condition="Unable to keep any fluids down >6 hours",
-            timeframe="6 hours",
-            action=EscalationLevel.URGENT,
-            rationale="IV hydration may be needed"
+        SeekCareIndicator(
+            condition="Severe abdominal pain, especially if abdomen is rigid",
+            timeframe="Seek care immediately",
+            guidance=GuidanceLevel.SEEK_CARE_NOW,
+            why_important="May indicate serious condition requiring emergency care"
+        ),
+        SeekCareIndicator(
+            condition="Unable to keep any fluids down for 6+ hours",
+            timeframe="Contact provider same day",
+            guidance=GuidanceLevel.SEEK_CARE_SOON,
+            why_important="May need IV hydration; dehydration can become serious"
+        ),
+        SeekCareIndicator(
+            condition="Feeling that something is seriously wrong",
+            timeframe="Trust your instincts",
+            guidance=GuidanceLevel.SEEK_GUIDANCE,
+            why_important="You know your body. It's always okay to seek evaluation."
         )
     ],
 
-    lars_manager_rule={
-        "rule_name": "Systemic Flare Amplifier Check",
-        "description": "Identifies when symptoms are amplification, not new pathology",
-        "triggers": [
-            "Low intake >= 24-48 hours",
-            "Viral or inflammatory symptoms present",
-            "Gas + nausea + diffuse pain pattern",
-            "No red-flag features present"
-        ],
-        "actions": [
-            {
-                "step": 1,
-                "action": "screen_red_flags",
-                "check": ["fever", "blood", "rigidity", "absolute_constipation"],
-                "if_positive": "escalate_immediately"
-            },
-            {
-                "step": 2,
-                "action": "assess_hydration_quality",
-                "questions": [
-                    "What have you been drinking?",
-                    "Plain water only or with electrolytes?",
-                    "How much intake in last 24 hours?"
-                ]
-            },
-            {
-                "step": 3,
-                "action": "recommend_intervention",
-                "protocol": "ors_first_approach",
-                "educate": True
-            },
-            {
-                "step": 4,
-                "action": "schedule_reassessment",
-                "timing": "4-6 hours",
-                "escalation_criteria": "defined_thresholds"
-            }
-        ],
-        "outcome_tracking": {
-            "success": "Symptoms resolved without escalation",
-            "partial": "Symptoms improved, monitoring continues",
-            "escalation": "Thresholds crossed, medical attention sought"
-        }
-    },
-
-    ama_explainability={
-        "purpose": "Build confidence, reduce panic, teach pattern recognition",
-        "tone": "This looks intense, but here's why it may not be dangerous — and what to try first.",
+    patient_education={
+        "purpose": "Help patients understand their bodies and have better conversations with their care team",
         "key_messages": [
             {
-                "topic": "Why you feel so bad",
+                "topic": "Why this information matters",
                 "message": """
-                When you're fighting a virus and not eating much, your body loses
-                more than just water — it loses essential salts (electrolytes).
-
-                Plain water doesn't replace these. Without proper electrolytes,
-                your nerves become hypersensitive (hence the body aches) and
-                your gut slows down (hence the gas and nausea).
-
-                This is especially noticeable for LARS patients because your
-                gut is already more sensitive after surgery.
+                Understanding how your body responds to illness and dehydration
+                can help you recognize patterns. This doesn't replace medical
+                care - it helps you communicate better with your healthcare team
+                and know when to reach out.
                 """
             },
             {
-                "topic": "Why this probably isn't an emergency",
+                "topic": "The importance of electrolytes",
                 "message": """
-                The pattern you're experiencing — diffuse pain, nausea, gas,
-                weakness during illness — matches dehydration physiology exactly.
+                When you're ill, your body loses more than water. Electrolytes
+                (like sodium and potassium) are essential for nerve and muscle
+                function. Plain water doesn't replace these.
 
-                True emergencies have different signs: fever, blood, inability
-                to pass ANY gas, severe localized pain, rigid abdomen.
-
-                If you don't have these, there's a good chance proper hydration
-                will help within hours.
+                Ask your doctor what they recommend for hydration during illness.
+                Oral rehydration solutions are available at pharmacies.
                 """
             },
             {
-                "topic": "What to do right now",
+                "topic": "LARS makes things feel more intense",
                 "message": """
-                1. Make an oral rehydration drink: water + pinch of salt +
-                   small amount of sugar (or use commercial ORS)
-                2. Take small sips every few minutes — don't gulp
-                3. Acetaminophen can help with pain (avoid ibuprofen for now)
-                4. Wait for your gut to 'restart' — gas will pass, then stool
+                After your surgery, your body processes gut sensations differently.
+                This means symptoms during illness may feel more intense than they
+                would for someone without LARS.
 
-                This typically takes 2-6 hours. If no improvement by then,
-                or if you develop warning signs, then seek medical attention.
+                This is real, not imagined. But it also means that as the
+                underlying issue (like dehydration) improves, relief can be
+                significant. Discuss this with your care team.
                 """
             },
             {
-                "topic": "Why LARS makes this feel worse",
+                "topic": "When to seek care",
                 "message": """
-                After your surgery, your gut's signaling changed. You feel
-                things more intensely than before. Gas that others might
-                barely notice can feel alarming to you.
+                Always contact your healthcare provider if you're concerned.
+                Specific reasons to seek prompt care include:
+                - Fever
+                - Blood in stool or vomit
+                - Complete inability to pass gas or stool
+                - Severe pain
+                - Unable to keep fluids down
+                - Feeling that something is seriously wrong
 
-                This isn't weakness or anxiety — it's real physiology.
-                But it also means that when your body recovers, the relief
-                will be dramatic.
-
-                Learning to recognize amplification patterns helps you
-                respond with the right intervention instead of panic.
+                It's never wrong to ask for help.
                 """
             }
         ],
-        "confidence_builders": [
-            "This pattern has been seen before and resolves with proper hydration",
-            "You can safely try this at home while monitoring for red flags",
-            "Your body is doing exactly what it should — it just needs the right support",
-            "Knowing this pattern makes future episodes less frightening"
-        ],
-        "when_to_seek_help": """
-        Seek medical attention if:
-        - No improvement after 6 hours of proper hydration
-        - You develop a fever
-        - You see blood in your stool or vomit
-        - You can't pass any gas at all for 24+ hours
-        - Your abdomen becomes rigid and extremely tender
-        - You can't keep any fluids down for 6+ hours
+        "empowerment_message": """
+        Understanding your body helps you partner with your healthcare team.
+        This information is designed to help you ask better questions and
+        recognize patterns - not to replace medical care.
 
-        These are true warning signs that need professional evaluation.
+        You are the expert on how your body feels. Your healthcare provider
+        is the expert on what to do about it. Together, you make the best team.
         """
     },
 
     tags=[
         "Case_001",
-        "Hydration_Amplification",
-        "Prevented_Escalation",
-        "Lived_Experience_Core",
-        "Symptom_Amplifier",
-        "Self_Triage",
-        "Education_First"
+        "Hydration_Education",
+        "Patient_Education",
+        "Doctor_Discussion",
+        "LARS_Patterns",
+        "When_To_Seek_Care"
     ],
 
     created_at=datetime.now().isoformat(),
-    source="lived_experience",
-    validated=True
+    source="patient_experience",
+    clinically_reviewed=False  # Flag for clinical review before deployment
 )
 
 
 class CaseDoctrineService:
-    """Service for managing and applying case doctrines."""
+    """Service for managing and applying educational case doctrines."""
+
+    # Service disclaimer
+    DISCLAIMER = """
+    IMPORTANT: This service provides educational information only.
+    It does not provide medical advice, diagnosis, or treatment.
+    Always consult your healthcare provider for medical decisions.
+    """
 
     def __init__(self, data_dir: str = "./data/case_doctrines"):
         """Initialize case doctrine service."""
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
 
-        # Load core doctrines
+        # Load educational doctrines
         self.doctrines: dict[str, CaseDoctrine] = {
-            "CASE_001": CASE_001_HYDRATION_AMPLIFIER,
+            "CASE_001": CASE_001_HYDRATION_EDUCATION,
         }
 
     def get_doctrine(self, case_id: str) -> Optional[CaseDoctrine]:
@@ -510,141 +481,138 @@ class CaseDoctrineService:
                 "title": d.title,
                 "category": d.category.value,
                 "summary": d.summary.strip(),
-                "tags": d.tags,
+                "educational_purpose": d.educational_purpose.strip(),
+                "clinically_reviewed": d.clinically_reviewed,
+                "disclaimer": d.disclaimer.strip(),
             }
             for d in self.doctrines.values()
         ]
 
-    def match_symptoms(self, symptoms: list[str], context: dict) -> list[dict]:
-        """Match reported symptoms to case doctrines.
+    def match_for_education(self, symptoms: list[str], context: dict) -> list[dict]:
+        """Find relevant educational content for symptoms.
+
+        This is for EDUCATION only, not diagnosis or treatment.
 
         Args:
             symptoms: List of reported symptoms
-            context: Patient context (recent_intake, illness, etc.)
+            context: Patient context (illness, intake, etc.)
 
         Returns:
-            Matching doctrines with relevance scores
+            Relevant educational doctrines
         """
         matches = []
 
         for doctrine in self.doctrines.values():
-            score = 0
-            matched_patterns = []
+            relevance = 0
+            matched_topics = []
 
-            # Check symptom patterns
-            for pattern in doctrine.symptom_cluster:
+            # Check symptom patterns for educational relevance
+            for pattern in doctrine.symptom_patterns:
                 symptom_lower = pattern.symptom.lower()
                 for reported in symptoms:
                     if any(word in symptom_lower for word in reported.lower().split()):
-                        score += 1
-                        matched_patterns.append(pattern.symptom)
+                        relevance += 1
+                        matched_topics.append(pattern.symptom)
 
-            # Check context triggers
-            trigger = doctrine.trigger_event
-            if context.get("reduced_intake") and "reduced" in str(trigger).lower():
-                score += 2
-            if context.get("viral_illness") and "viral" in str(trigger).lower():
-                score += 2
-            if context.get("plain_water_only"):
-                score += 3  # Key insight
+            # Check context for educational relevance
+            trigger = doctrine.trigger_context
+            if context.get("illness") and "illness" in str(trigger).lower():
+                relevance += 1
+            if context.get("reduced_intake"):
+                relevance += 1
 
-            if score > 0:
+            if relevance > 0:
                 matches.append({
                     "case_id": doctrine.case_id,
                     "title": doctrine.title,
-                    "relevance_score": score,
-                    "matched_patterns": matched_patterns,
-                    "missing_variable": doctrine.missing_variable,
-                    "category": doctrine.category.value,
+                    "educational_relevance": relevance,
+                    "related_topics": matched_topics,
+                    "key_insight": doctrine.key_insight.strip(),
+                    "disclaimer": doctrine.disclaimer.strip(),
+                    "questions_for_doctor": doctrine.questions_for_your_doctor,
                 })
 
-        return sorted(matches, key=lambda x: x["relevance_score"], reverse=True)
+        return sorted(matches, key=lambda x: x["educational_relevance"], reverse=True)
 
-    def get_lars_manager_rules(self) -> list[dict]:
-        """Get all LARS Manager rules from doctrines."""
-        return [
-            {
-                "case_id": d.case_id,
-                "rule": d.lars_manager_rule,
-            }
-            for d in self.doctrines.values()
-            if d.lars_manager_rule
-        ]
+    def get_seek_care_indicators(self) -> list[dict]:
+        """Get all seek-care indicators across doctrines.
 
-    def get_ama_content(self, case_id: str) -> Optional[dict]:
-        """Get AMA explainability content for a case."""
-        doctrine = self.doctrines.get(case_id)
-        if doctrine:
-            return doctrine.ama_explainability
-        return None
-
-    def get_escalation_thresholds(self, case_id: str) -> list[dict]:
-        """Get escalation thresholds for a case."""
-        doctrine = self.doctrines.get(case_id)
-        if doctrine:
-            return [
-                {
-                    "condition": t.condition,
-                    "timeframe": t.timeframe,
-                    "action": t.action.value,
-                    "rationale": t.rationale,
-                }
-                for t in doctrine.escalation_thresholds
-            ]
-        return []
-
-    def get_intervention_protocol(self, case_id: str) -> list[dict]:
-        """Get intervention steps for a case."""
-        doctrine = self.doctrines.get(case_id)
-        if doctrine:
-            return [
-                {
-                    "step": s.order,
-                    "action": s.action,
-                    "rationale": s.rationale,
-                    "timing": s.timing,
-                    "avoid": s.avoid,
-                    "expected_response": s.expected_response,
-                }
-                for s in doctrine.intervention_steps
-            ]
-        return []
-
-    def check_red_flags(self, symptoms: list[str]) -> dict:
-        """Check if any red flags are present.
-
-        Red flags always override self-management recommendations.
+        These are NOT exhaustive. Always contact your provider if concerned.
         """
-        red_flags = {
-            "fever": ["fever", "temperature", "38", "101", "hot"],
-            "blood": ["blood", "bleeding", "bloody", "red stool", "hematemesis"],
-            "rigidity": ["rigid", "hard abdomen", "board-like", "guarding"],
-            "absolute_constipation": ["no gas", "no stool", "nothing passing", "complete block"],
-            "severe_localized_pain": ["worst pain", "10/10", "unbearable", "sharp localized"],
-            "altered_consciousness": ["confused", "drowsy", "can't stay awake", "disoriented"],
+        indicators = []
+        for doctrine in self.doctrines.values():
+            for indicator in doctrine.seek_care_indicators:
+                indicators.append({
+                    "condition": indicator.condition,
+                    "timeframe": indicator.timeframe,
+                    "guidance": indicator.guidance.value,
+                    "why_important": indicator.why_important,
+                    "source_case": doctrine.case_id,
+                })
+        return indicators
+
+    def check_for_seek_care_conditions(self, symptoms: list[str]) -> dict:
+        """Check if any seek-care conditions are mentioned.
+
+        IMPORTANT: This is a supplement to, not replacement for, medical judgment.
+        When in doubt, always contact your healthcare provider.
+        """
+        seek_care_keywords = {
+            "fever": ["fever", "temperature", "hot", "38", "101"],
+            "blood": ["blood", "bleeding", "bloody", "red"],
+            "obstruction_signs": ["can't pass gas", "no stool", "nothing passing", "blocked"],
+            "severe_pain": ["severe pain", "worst pain", "unbearable", "10/10"],
+            "unable_to_drink": ["can't drink", "can't keep down", "vomiting everything"],
         }
 
-        detected = []
-        for flag, keywords in red_flags.items():
+        concerns = []
+        for concern, keywords in seek_care_keywords.items():
             for symptom in symptoms:
                 if any(kw in symptom.lower() for kw in keywords):
-                    detected.append(flag)
+                    concerns.append(concern)
                     break
 
-        if detected:
+        if concerns:
             return {
-                "red_flags_present": True,
-                "detected": detected,
-                "recommendation": EscalationLevel.EMERGENCY.value if len(detected) > 1 else EscalationLevel.URGENT.value,
-                "message": "Red flag symptoms detected. Please seek medical attention.",
+                "seek_care_recommended": True,
+                "concerns_identified": concerns,
+                "guidance": "Please contact your healthcare provider about these symptoms.",
+                "message": "The symptoms you described may need medical evaluation. "
+                          "Please contact your healthcare provider or seek care as appropriate.",
+                "disclaimer": "This is not a diagnosis. Only a healthcare provider can "
+                             "properly evaluate your symptoms."
             }
 
         return {
-            "red_flags_present": False,
-            "detected": [],
-            "recommendation": None,
-            "message": "No immediate red flags detected. Safe to proceed with assessment.",
+            "seek_care_recommended": False,
+            "concerns_identified": [],
+            "guidance": "No immediate concerns identified, but always contact your "
+                       "provider if you're worried.",
+            "message": "Based on what you've shared, no immediate red flags were identified. "
+                      "However, you know your body best. If something feels wrong, "
+                      "please contact your healthcare provider.",
+            "disclaimer": "This is not a diagnosis. The absence of identified concerns "
+                         "does not mean everything is fine. When in doubt, seek care."
         }
+
+    def get_educational_content(self, case_id: str) -> Optional[dict]:
+        """Get patient education content for a case."""
+        doctrine = self.doctrines.get(case_id)
+        if doctrine:
+            return {
+                "education": doctrine.patient_education,
+                "questions_for_doctor": doctrine.questions_for_your_doctor,
+                "key_insight": doctrine.key_insight.strip(),
+                "disclaimer": doctrine.disclaimer.strip(),
+            }
+        return None
+
+    def get_questions_for_doctor(self, case_id: str) -> list[str]:
+        """Get suggested questions to discuss with healthcare provider."""
+        doctrine = self.doctrines.get(case_id)
+        if doctrine:
+            return doctrine.questions_for_your_doctor
+        return []
 
     def to_json(self, case_id: str) -> str:
         """Export a case doctrine as JSON."""
@@ -657,15 +625,13 @@ class CaseDoctrineService:
             "title": doctrine.title,
             "category": doctrine.category.value,
             "summary": doctrine.summary.strip(),
-            "why_exists": doctrine.why_exists.strip(),
-            "missing_variable": doctrine.missing_variable,
-            "intervention_steps": [
-                {"step": s.order, "action": s.action, "rationale": s.rationale}
-                for s in doctrine.intervention_steps
+            "educational_purpose": doctrine.educational_purpose.strip(),
+            "key_insight": doctrine.key_insight.strip(),
+            "questions_for_doctor": doctrine.questions_for_your_doctor,
+            "seek_care_indicators": [
+                {"condition": s.condition, "guidance": s.guidance.value}
+                for s in doctrine.seek_care_indicators
             ],
-            "escalation_thresholds": [
-                {"condition": t.condition, "action": t.action.value}
-                for t in doctrine.escalation_thresholds
-            ],
-            "tags": doctrine.tags,
+            "clinically_reviewed": doctrine.clinically_reviewed,
+            "disclaimer": doctrine.disclaimer.strip(),
         }, indent=2)
