@@ -31,6 +31,7 @@ from .compliance.india_dpdp import IndiaDPDPCompliance
 from .compliance.eu_ai_act import EUAIActCompliance
 from .compliance.regional import RegionalComplianceService
 from .api.compliance import compliance_router
+from .api.scoring import router as scoring_router
 
 
 settings = get_settings()
@@ -157,6 +158,7 @@ async def lifespan(app: FastAPI):
     print(f"  - Governance Score: {initial_report.overall_score}/100 ({initial_report.grade})")
     print("  - METRIS Integration: /api/governance/metris-summary")
     print("  - Regional Compliance: /api/compliance/global")
+    print("  - LARS Recovery Score: /api/score/explain")
     print("=" * 50 + "\n")
 
     yield  # Application runs here
@@ -221,6 +223,7 @@ app.include_router(router)
 app.include_router(streaming_router)  # Streaming endpoints for zero-latency
 app.include_router(governance_router, prefix="/api")  # Governance/METRIS endpoints
 app.include_router(compliance_router, prefix="/api")  # Regional compliance endpoints
+app.include_router(scoring_router)  # LARS Recovery Score endpoints
 
 
 # For running with uvicorn directly
