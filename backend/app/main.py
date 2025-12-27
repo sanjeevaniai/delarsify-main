@@ -32,6 +32,7 @@ from .compliance.eu_ai_act import EUAIActCompliance
 from .compliance.regional import RegionalComplianceService
 from .api.compliance import compliance_router
 from .api.scoring import router as scoring_router
+from .api.lars import router as lars_router
 
 
 settings = get_settings()
@@ -159,6 +160,7 @@ async def lifespan(app: FastAPI):
     print("  - METRIS Integration: /api/governance/metris-summary")
     print("  - Regional Compliance: /api/compliance/global")
     print("  - LARS Recovery Score: /api/score/explain")
+    print("  - LARS Agent: /api/lars/chat/{patient_id}")
     print("=" * 50 + "\n")
 
     yield  # Application runs here
@@ -224,6 +226,7 @@ app.include_router(streaming_router)  # Streaming endpoints for zero-latency
 app.include_router(governance_router, prefix="/api")  # Governance/METRIS endpoints
 app.include_router(compliance_router, prefix="/api")  # Regional compliance endpoints
 app.include_router(scoring_router)  # LARS Recovery Score endpoints
+app.include_router(lars_router)  # LARS conversational agent
 
 
 # For running with uvicorn directly
