@@ -1,0 +1,12 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+
+# Local data / OS cruft
+.DS_Store
+
+# Environment secrets (also covered by root .gitignore)
+.env
