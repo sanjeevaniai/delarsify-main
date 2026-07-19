@@ -1,13 +1,23 @@
 #!/bin/bash
-# DeLARSify Backend Runner
+# DeLARSify Backend Runner — unified service (app.service:app on port 8100)
+#
+# Serves the three shipping engines behind one FastAPI app:
+#   GET  /health
+#   POST /llp/predict            GET /llp/model-card
+#   GET  /lars-score/questionnaire   POST /lars-score/score
+#   POST /manager/recommend      POST /manager/parse   POST /manager/log-and-recommend
+#
+# This intentionally does NOT launch the legacy app.main (port 8000, Ollama-gated).
 
 set -e
 
+PORT=${PORT:-8100}
+
 echo "================================================"
-echo "  DeLARSify RAG Backend"
+echo "  DeLARSify Backend — unified service"
 echo "================================================"
 
-# Check if virtual environment exists
+# Create virtual environment if missing
 if [ ! -d "venv" ]; then
     echo "Creating virtual environment..."
     python3 -m venv venv
@@ -16,39 +26,31 @@ fi
 # Activate virtual environment
 source venv/bin/activate
 
-# Check if dependencies are installed
-if ! python -c "import fastapi" 2>/dev/null; then
+# Ensure the (light) runtime deps for the unified service are present.
+# app.service needs only fastapi/uvicorn/httpx/pydantic/python-dotenv — NOT the
+# heavy ML stack (torch/chromadb/sentence-transformers) used by legacy app.main.
+if ! python -c "import fastapi, uvicorn, httpx, dotenv" 2>/dev/null; then
     echo "Installing dependencies..."
-    pip install -r requirements.txt
+    pip install fastapi "uvicorn[standard]" httpx pydantic pydantic-settings python-dotenv
 fi
 
-# Check if Ollama is running
-echo "Checking Ollama status..."
-if curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
-    echo "✓ Ollama is running"
-else
-    echo "✗ Ollama is not running. Please start Ollama first:"
-    echo "  ollama serve"
-    exit 1
+# The LLM-backed manager endpoints (/manager/parse, /manager/log-and-recommend)
+# read LLM_PROVIDER + provider key from backend/.env (loaded by app.service).
+if [ ! -f ".env" ]; then
+    echo "⚠  backend/.env not found — /manager/parse and /manager/log-and-recommend"
+    echo "   will return 503 until you provide LLM_PROVIDER and an API key."
 fi
 
-# Check if model is available
-MODEL=${OLLAMA_MODEL:-llama3.2}
-if curl -s http://localhost:11434/api/tags | grep -q "$MODEL"; then
-    echo "✓ Model $MODEL is available"
-else
-    echo "✗ Model $MODEL not found. Pulling..."
-    ollama pull $MODEL
+# Free the port if a stale server is still bound
+if lsof -ti:"$PORT" > /dev/null 2>&1; then
+    echo "Port $PORT in use — freeing it..."
+    lsof -ti:"$PORT" | xargs kill -9 2>/dev/null || true
 fi
 
-# Create data directories
-mkdir -p data/chroma data/memories data/audit_logs
-
-# Start the server
 echo ""
 echo "Starting server..."
-echo "API: http://localhost:8000"
-echo "Docs: http://localhost:8000/docs"
+echo "API:  http://localhost:$PORT"
+echo "Docs: http://localhost:$PORT/docs"
 echo ""
 
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+exec uvicorn app.service:app --reload --host 0.0.0.0 --port "$PORT"
