@@ -108,9 +108,9 @@ const CommunityPosts = ({ user }: CommunityPostsProps) => {
   const getCategoryColor = (category: string) => {
     switch (category) {
       case 'support': return 'bg-primary/10 text-primary';
-      case 'tips': return 'bg-green-100 text-green-800';
-      case 'questions': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'tips': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+      case 'questions': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+      default: return 'bg-muted text-muted-foreground';
     }
   };
 

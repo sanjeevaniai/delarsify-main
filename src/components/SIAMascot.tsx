@@ -31,21 +31,21 @@ const SIAMascot = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="absolute top-2 right-2 w-6 h-6 p-0 hover:bg-red-100"
+              className="absolute top-2 right-2 w-6 h-6 p-0 hover:bg-muted"
               onClick={() => setIsOpen(false)}
             >
               <X className="w-4 h-4" />
             </Button>
             
             <div className="pr-8">
-              <p className="text-sm text-gray-700 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 {messages[currentMessage]}
               </p>
             </div>
             
             {/* Chat bubble tail */}
             <div className="absolute bottom-0 right-6 transform translate-y-full">
-              <div className="w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-white/80"></div>
+              <div className="w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-card"></div>
             </div>
           </div>
         </div>
@@ -53,7 +53,7 @@ const SIAMascot = () => {
 
       {/* Mascot Button */}
       <Button
-        className="w-16 h-16 rounded-full bg-sanjeevani-blue hover:bg-sanjeevani-blue-dark shadow-lg text-2xl p-0 relative"
+        className="w-16 h-16 rounded-full bg-primary hover:bg-primary/90 shadow-lg text-2xl p-0 relative"
         onClick={handleMascotClick}
       >
         
@@ -73,10 +73,10 @@ const SIAMascot = () => {
       {/* Floating hint */}
       {!isOpen && (
         <div className="absolute bottom-full right-full mr-4 mb-2 hidden lg:block">
-          <div className="bg-sanjeevani-blue text-white px-3 py-2 rounded-lg text-sm whitespace-nowrap shadow-lg">
+          <div className="bg-primary text-white px-3 py-2 rounded-lg text-sm whitespace-nowrap shadow-lg">
             Chat with SIA! 💬
             <div className="absolute top-full left-1/2 transform -translate-x-1/2">
-              <div className="w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-4 border-t-sanjeevani-blue"></div>
+              <div className="w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-4 border-t-primary"></div>
             </div>
           </div>
         </div>

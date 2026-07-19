@@ -100,10 +100,10 @@ const CaregiverDashboard = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'mild': return 'bg-green-100 text-green-800';
-            case 'moderate': return 'bg-yellow-100 text-yellow-800';
-            case 'severe': return 'bg-red-100 text-red-800';
-            default: return 'bg-gray-100 text-gray-800';
+            case 'mild': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+            case 'moderate': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+            case 'severe': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+            default: return 'bg-muted text-muted-foreground';
         }
     };
 
@@ -329,7 +329,7 @@ const CaregiverDashboard = () => {
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-3">
-                                <div className="flex items-center space-x-3 p-2 bg-red-50 rounded">
+                                <div className="flex items-center space-x-3 p-2 bg-red-50 dark:bg-red-950/30 rounded">
                                     <Phone className="w-4 h-4 text-red-500" />
                                     <div className="text-sm">
                                         <p className="font-medium">Emergency: 911</p>
@@ -343,7 +343,7 @@ const CaregiverDashboard = () => {
                                         <p className="text-muted-foreground">(555) LARS-HELP</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center space-x-3 p-2 bg-green-50 rounded">
+                                <div className="flex items-center space-x-3 p-2 bg-green-50 dark:bg-green-950/30 rounded">
                                     <MapPin className="w-4 h-4 text-green-500" />
                                     <div className="text-sm">
                                         <p className="font-medium">Nearest Hospital</p>

@@ -63,7 +63,7 @@ const SimplePaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <Database className="w-4 h-4 text-blue-500" />
+                            <Database className="w-4 h-4 text-primary" />
                             <div>
                                 <p className="text-sm font-medium">Total Papers</p>
                                 <p className="text-2xl font-bold">{stats.total}</p>
@@ -75,7 +75,7 @@ const SimplePaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <Clock className="w-4 h-4 text-gray-500" />
+                            <Clock className="w-4 h-4 text-muted-foreground" />
                             <div>
                                 <p className="text-sm font-medium">Pending</p>
                                 <p className="text-2xl font-bold">{stats.pending}</p>
@@ -87,7 +87,7 @@ const SimplePaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <RefreshCw className="w-4 h-4 text-blue-500" />
+                            <RefreshCw className="w-4 h-4 text-primary" />
                             <div>
                                 <p className="text-sm font-medium">Processing</p>
                                 <p className="text-2xl font-bold">{stats.processing}</p>
@@ -111,7 +111,7 @@ const SimplePaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <BarChart3 className="w-4 h-4 text-purple-500" />
+                            <BarChart3 className="w-4 h-4 text-accent" />
                             <div>
                                 <p className="text-sm font-medium">Progress</p>
                                 <p className="text-2xl font-bold">{stats.progress}%</p>
@@ -147,8 +147,8 @@ const SimplePaperManagement: React.FC = () => {
                                     </p>
                                 </div>
                                 <div className="flex items-center space-x-2 ml-4">
-                                    <Clock className="w-4 h-4 text-gray-500" />
-                                    <Badge className="bg-gray-100 text-gray-800">
+                                    <Clock className="w-4 h-4 text-muted-foreground" />
+                                    <Badge className="bg-muted text-muted-foreground">
                                         pending
                                     </Badge>
                                 </div>
@@ -158,7 +158,7 @@ const SimplePaperManagement: React.FC = () => {
                         <CardContent className="space-y-3">
                             <div className="flex items-center space-x-2">
                                 <Badge variant="outline">RCT</Badge>
-                                <Badge className="bg-yellow-100 text-yellow-800">
+                                <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">
                                     Medium Evidence
                                 </Badge>
                                 <span className="text-sm text-muted-foreground">

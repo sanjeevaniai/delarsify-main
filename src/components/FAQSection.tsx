@@ -56,14 +56,14 @@ const FAQSection = () => {
 
   return (
     <section id="faq" className="py-20 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-50/60 via-blue-50/40 to-primary/5"></div>
+      <div className="absolute inset-0 bg-background"></div>
 
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-6">
             Frequently Asked Questions
           </h2>
-          <p className="text-xl text-gray-600 leading-relaxed">
+          <p className="text-xl text-muted-foreground leading-relaxed">
             Find answers to common questions about SANJEEVANI AI and how we can support your journey.
           </p>
         </div>
@@ -77,29 +77,29 @@ const FAQSection = () => {
             >
               <Button
                 variant="ghost"
-                className="w-full p-6 text-left justify-between hover:bg-white/50 transition-all duration-300"
+                className="w-full p-6 text-left justify-between hover:bg-muted transition-all duration-300"
                 onClick={() => toggleFAQ(faq.id)}
               >
                 <div className="flex items-start space-x-4">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sanjeevani-blue to-sanjeevani-coral flex items-center justify-center flex-shrink-0 mt-1">
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-1">
                     <span className="text-white font-bold text-sm">{faq.id}</span>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-800 text-left">
+                  <h3 className="text-lg font-semibold text-foreground text-left">
                     {faq.question}
                   </h3>
                 </div>
                 <div className="flex-shrink-0 ml-4">
                   {openFAQ === faq.id ? (
-                    <ChevronUp className="w-6 h-6 text-sanjeevani-blue" />
+                    <ChevronUp className="w-6 h-6 text-primary" />
                   ) : (
-                    <ChevronDown className="w-6 h-6 text-gray-400" />
+                    <ChevronDown className="w-6 h-6 text-muted-foreground" />
                   )}
                 </div>
               </Button>
 
               {openFAQ === faq.id && (
                 <div className="px-6 pb-6 animate-card-enter">
-                  <div className="ml-12 text-gray-600 leading-relaxed">
+                  <div className="ml-12 text-muted-foreground leading-relaxed">
                     {faq.answer}
                   </div>
                 </div>
@@ -112,17 +112,17 @@ const FAQSection = () => {
         <div className="mt-16 text-center">
           <Card className="glass-card p-8 card-3d">
             <div className="flex items-center justify-center mb-4">
-              <HelpCircle className="w-12 h-12 text-sanjeevani-blue" />
+              <HelpCircle className="w-12 h-12 text-primary" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">
+            <h3 className="text-2xl font-bold text-foreground mb-4">
               Don't see your question?
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               Our support team is here to help! Reach out to us and we'll get back to you within 24 hours.
             </p>
             <Button
               size="lg"
-              className="btn-3d bg-gradient-to-r from-sanjeevani-blue to-sanjeevani-lavender text-white hover:scale-105 transition-all duration-300 px-8 py-3"
+              className="btn-3d bg-primary text-white hover:scale-105 transition-all duration-300 px-8 py-3"
             >
               Contact Support
             </Button>

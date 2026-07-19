@@ -30,7 +30,22 @@
     rel="stylesheet">
 
   <!-- Favicon -->
-  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="/favicon.png" type="image/png">
+
+  <!-- Apply theme before first paint to avoid a flash of the wrong theme -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('delarsify:theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var el = document.documentElement;
+        el.classList.toggle('dark', t === 'dark');
+        el.style.colorScheme = t;
+      } catch (e) { /* no-op */ }
+    })();
+  </script>
 </head>
 
 <body>

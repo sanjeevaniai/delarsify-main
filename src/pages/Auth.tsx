@@ -273,7 +273,7 @@ const Auth = () => {
   // Show role selection if needed
   if (showRoleSelection) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <RoleSelection
           onComplete={() => {
             setShowRoleSelection(false);
@@ -289,11 +289,11 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
       {/* Home Link */}
       <Link
         to="/"
-        className="absolute top-4 left-4 z-20 flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-primary hover:text-primary/80 rounded-lg shadow-md transition-all duration-200 font-medium"
+        className="absolute top-4 left-4 z-20 flex items-center gap-2 px-4 py-2 bg-card hover:bg-muted text-primary hover:text-primary/80 rounded-lg shadow-md transition-all duration-200 font-medium"
       >
         <Home className="w-4 h-4" />
         Back to Home
@@ -321,7 +321,7 @@ const Auth = () => {
           </Card>
         </div>
       )}
-      <Card className="w-full max-w-md glass-card border border-gray-200 relative z-10 transition-all duration-200">
+      <Card className="w-full max-w-md glass-card border border-border relative z-10 transition-all duration-200">
         <CardHeader className="text-center space-y-4 pb-8">
           <div className="w-16 h-16 mx-auto bg-primary rounded-full flex items-center justify-center mb-4">
             <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -337,14 +337,14 @@ const Auth = () => {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Authentication Method Selector */}
-          <div className="flex space-x-2 p-1 bg-gray-100 rounded-lg">
+          <div className="flex space-x-2 p-1 bg-muted rounded-lg">
             <button
               type="button"
               onClick={() => setAuthMethod('email')}
               className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
                 authMethod === 'email'
-                  ? 'bg-white text-primary shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-card text-primary shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <Mail className="w-4 h-4 inline mr-2" />
@@ -355,8 +355,8 @@ const Auth = () => {
               onClick={() => setAuthMethod('google')}
               className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
                 authMethod === 'google'
-                  ? 'bg-white text-primary shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-card text-primary shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <User className="w-4 h-4 inline mr-2" />
@@ -367,8 +367,8 @@ const Auth = () => {
               onClick={() => setAuthMethod('otp')}
               className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
                 authMethod === 'otp'
-                  ? 'bg-white text-primary shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-card text-primary shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <Smartphone className="w-4 h-4 inline mr-2" />
@@ -383,10 +383,10 @@ const Auth = () => {
                 type="button"
                 onClick={handleGoogleAuth}
                 disabled={isLoading}
-                className="w-full h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 border-gray-300 hover:border-gray-400 font-semibold text-lg rounded-lg shadow-md transition-all duration-200 flex items-center justify-center gap-3"
+                className="w-full h-12 bg-card hover:bg-muted text-foreground border-2 border-border hover:border-border font-semibold text-lg rounded-lg shadow-md transition-all duration-200 flex items-center justify-center gap-3"
               >
                 {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-900 rounded-full animate-spin"></div>
+                  <div className="w-5 h-5 border-2 border-border border-t-foreground rounded-full animate-spin"></div>
                 ) : (
                   <>
                     <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -420,7 +420,7 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="your.email@example.com"
-                      className="h-12 bg-white/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
+                      className="h-12 bg-background/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
                     />
                   </div>
                   <div className="text-center text-sm text-muted-foreground">
@@ -436,7 +436,7 @@ const Auth = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="+1 (555) 123-4567"
-                      className="h-12 bg-white/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
+                      className="h-12 bg-background/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
                     />
                   </div>
                   <Button
@@ -474,7 +474,7 @@ const Auth = () => {
                       onChange={(e) => setOtpCode(e.target.value)}
                       placeholder="Enter 6-digit code"
                       maxLength={6}
-                      className="h-12 bg-white/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground text-center text-lg tracking-widest"
+                      className="h-12 bg-background/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground text-center text-lg tracking-widest"
                     />
                   </div>
                   <div className="flex space-x-2">
@@ -526,7 +526,7 @@ const Auth = () => {
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="How should we call you?"
                     required={isSignUp}
-                    className="h-12 bg-white/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
+                    className="h-12 bg-background/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
 
@@ -538,14 +538,14 @@ const Auth = () => {
                     <div
                       className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${selectedRole === 'survivor'
                           ? 'border-primary bg-primary/10'
-                          : 'border-gray-200 hover:border-primary/50'
+                          : 'border-border hover:border-primary/50'
                         }`}
                       onClick={() => setSelectedRole('survivor')}
                     >
                       <div className="flex items-center space-x-3">
                         <div className={`w-4 h-4 rounded-full border-2 ${selectedRole === 'survivor'
                             ? 'border-primary bg-primary'
-                            : 'border-gray-300'
+                            : 'border-border'
                           }`}></div>
                         <div>
                           <p className="font-medium">Cancer Survivor</p>
@@ -557,14 +557,14 @@ const Auth = () => {
                     <div
                       className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${selectedRole === 'caregiver'
                           ? 'border-primary bg-primary/10'
-                          : 'border-gray-200 hover:border-primary/50'
+                          : 'border-border hover:border-primary/50'
                         }`}
                       onClick={() => setSelectedRole('caregiver')}
                     >
                       <div className="flex items-center space-x-3">
                         <div className={`w-4 h-4 rounded-full border-2 ${selectedRole === 'caregiver'
                             ? 'border-primary bg-primary'
-                            : 'border-gray-300'
+                            : 'border-border'
                           }`}></div>
                         <div>
                           <p className="font-medium">Caregiver</p>
@@ -576,14 +576,14 @@ const Auth = () => {
                     <div
                       className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${selectedRole === 'clinician'
                           ? 'border-primary bg-primary/10'
-                          : 'border-gray-200 hover:border-primary/50'
+                          : 'border-border hover:border-primary/50'
                         }`}
                       onClick={() => setSelectedRole('clinician')}
                     >
                       <div className="flex items-center space-x-3">
                         <div className={`w-4 h-4 rounded-full border-2 ${selectedRole === 'clinician'
                             ? 'border-primary bg-primary'
-                            : 'border-gray-300'
+                            : 'border-border'
                           }`}></div>
                         <div>
                           <p className="font-medium">Clinician</p>
@@ -595,14 +595,14 @@ const Auth = () => {
                     <div
                       className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${selectedRole === 'researcher'
                           ? 'border-primary bg-primary/10'
-                          : 'border-gray-200 hover:border-primary/50'
+                          : 'border-border hover:border-primary/50'
                         }`}
                       onClick={() => setSelectedRole('researcher')}
                     >
                       <div className="flex items-center space-x-3">
                         <div className={`w-4 h-4 rounded-full border-2 ${selectedRole === 'researcher'
                             ? 'border-primary bg-primary'
-                            : 'border-gray-300'
+                            : 'border-border'
                           }`}></div>
                         <div>
                           <p className="font-medium">Researcher</p>
@@ -626,7 +626,7 @@ const Auth = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your.email@example.com"
                 required
-                className="h-12 bg-white/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
+                className="h-12 bg-background/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
               />
             </div>
 
@@ -641,7 +641,7 @@ const Auth = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 required
-                className="h-12 bg-white/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
+                className="h-12 bg-background/80 border-2 border-primary/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground"
               />
             </div>
 

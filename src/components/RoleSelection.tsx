@@ -43,7 +43,6 @@ const RoleSelection = ({ onComplete, onSkip }: RoleSelectionProps) => {
             title: 'Cancer Survivor',
             description: 'I am a cancer survivor managing my own health journey',
             icon: User,
-            color: 'from-primary to-primary/80',
             requirements: ['Personal health information', 'Treatment history', 'Symptom tracking'],
             verificationRequired: false,
         },
@@ -52,7 +51,6 @@ const RoleSelection = ({ onComplete, onSkip }: RoleSelectionProps) => {
             title: 'Caregiver',
             description: 'I support a cancer survivor in their health journey',
             icon: Heart,
-            color: 'from-pink-500 to-pink-600',
             requirements: ['Relationship to survivor', 'Care responsibilities', 'Support needs'],
             verificationRequired: false,
         },
@@ -61,7 +59,6 @@ const RoleSelection = ({ onComplete, onSkip }: RoleSelectionProps) => {
             title: 'Healthcare Professional',
             description: 'I am a licensed healthcare provider treating cancer patients',
             icon: Stethoscope,
-            color: 'from-green-500 to-green-600',
             requirements: ['Professional license', 'Institution affiliation', 'Specialization'],
             verificationRequired: true,
         },
@@ -70,7 +67,6 @@ const RoleSelection = ({ onComplete, onSkip }: RoleSelectionProps) => {
             title: 'Researcher',
             description: 'I conduct research related to cancer care and LARS',
             icon: Microscope,
-            color: 'from-primary to-primary/80',
             requirements: ['Institution affiliation', 'Research focus', 'IRB approval'],
             verificationRequired: true,
         },
@@ -137,8 +133,8 @@ const RoleSelection = ({ onComplete, onSkip }: RoleSelectionProps) => {
                         >
                             <CardHeader className="pb-3">
                                 <div className="flex items-center space-x-3">
-                                    <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${role.color} flex items-center justify-center`}>
-                                        <Icon className="w-6 h-6 text-white" />
+                                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                                        <Icon className="w-6 h-6 text-primary" />
                                     </div>
                                     <div>
                                         <CardTitle className="text-lg">{role.title}</CardTitle>
@@ -150,8 +146,8 @@ const RoleSelection = ({ onComplete, onSkip }: RoleSelectionProps) => {
                             </CardHeader>
                             <CardContent className="pt-0">
                                 <div className="space-y-2">
-                                    <p className="text-sm font-medium text-gray-700">Requirements:</p>
-                                    <ul className="text-sm text-gray-600 space-y-1">
+                                    <p className="text-sm font-medium text-foreground">Requirements:</p>
+                                    <ul className="text-sm text-muted-foreground space-y-1">
                                         {role.requirements.map((req, index) => (
                                             <li key={index} className="flex items-center">
                                                 <CheckCircle className="w-3 h-3 text-green-500 mr-2" />

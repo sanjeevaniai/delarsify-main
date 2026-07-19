@@ -260,7 +260,7 @@ const IntakeForm = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
+    <div className="min-h-screen bg-background p-4">
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -300,7 +300,7 @@ const IntakeForm = () => {
             {currentStep === 1 && (
               <div className="space-y-6">
                 <div className="flex items-center gap-2 mb-4">
-                  <User className="w-5 h-5 text-blue-500" />
+                  <User className="w-5 h-5 text-primary" />
                   <h3 className="text-lg font-semibold">Personal Information</h3>
                 </div>
 

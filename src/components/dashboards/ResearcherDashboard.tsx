@@ -17,7 +17,8 @@ import {
     Database,
     Shield,
     Eye,
-    Edit
+    Edit,
+    CheckCircle
 } from 'lucide-react';
 import { useRole } from '@/hooks/useRole';
 
@@ -86,12 +87,12 @@ const ResearcherDashboard = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'active': return 'bg-green-100 text-green-800';
+            case 'active': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
             case 'completed': return 'bg-primary/10 text-primary';
-            case 'pending': return 'bg-yellow-100 text-yellow-800';
-            case 'published': return 'bg-green-100 text-green-800';
-            case 'under_review': return 'bg-orange-100 text-orange-800';
-            default: return 'bg-gray-100 text-gray-800';
+            case 'pending': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+            case 'published': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+            case 'under_review': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300';
+            default: return 'bg-muted text-muted-foreground';
         }
     };
 
@@ -187,7 +188,7 @@ const ResearcherDashboard = () => {
                                     <div className="flex gap-4">
                                         <div className="flex-1">
                                             <div className="relative">
-                                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                                                 <Input
                                                     placeholder="Search datasets..."
                                                     value={searchTerm}

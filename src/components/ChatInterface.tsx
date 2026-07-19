@@ -184,7 +184,7 @@ const ChatInterface = ({ user, initialMessage, suggestedQuestion }: ChatInterfac
             alt="SIA Avatar"
             className="w-12 h-12 rounded-full object-cover shadow-md"
           />
-          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-card animate-pulse"></div>
         </div>
         <div>
           <h3 className="text-xl font-semibold text-primary">SIA - Sweet Intelligent Assistant</h3>
@@ -219,12 +219,12 @@ const ChatInterface = ({ user, initialMessage, suggestedQuestion }: ChatInterfac
                 <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg p-6 text-left">
                   <h4 className="text-xl font-bold text-primary mb-4">Welcome!!</h4>
 
-                  <p className="text-gray-700 mb-4 leading-relaxed">
+                  <p className="text-muted-foreground mb-4 leading-relaxed">
                     This community is different. You are not alone — you've found a safe, private space where we focus on solutions, not problems.
                   </p>
 
                   <div className="mb-4">
-                    <div className="text-gray-500 line-through text-sm space-x-2">
+                    <div className="text-muted-foreground line-through text-sm space-x-2">
                       <span>Vent.</span>
                       <span>Sad.</span>
                       <span>Gloomy</span>
@@ -236,7 +236,7 @@ const ChatInterface = ({ user, initialMessage, suggestedQuestion }: ChatInterfac
                     </div>
                   </div>
 
-                  <div className="text-gray-700 text-sm leading-relaxed">
+                  <div className="text-muted-foreground text-sm leading-relaxed">
                     <div className="flex flex-wrap gap-2 mb-2">
                       <span>💪 Strength</span>
                       <span>·</span>
@@ -277,7 +277,7 @@ const ChatInterface = ({ user, initialMessage, suggestedQuestion }: ChatInterfac
                   </div>
                 </div>
 
-                <p className="text-gray-600 mt-6">
+                <p className="text-muted-foreground mt-6">
                   I'm here to provide evidence-based support and guidance on your LARS journey.
                   <span className="text-primary font-medium"> How can I help you today?</span>
                 </p>

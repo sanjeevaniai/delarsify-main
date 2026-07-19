@@ -115,37 +115,37 @@ const PaperManagement: React.FC = () => {
             case 'completed':
                 return <CheckCircle className="w-4 h-4 text-green-500" />;
             case 'processing':
-                return <RefreshCw className="w-4 h-4 text-blue-500 animate-spin" />;
+                return <RefreshCw className="w-4 h-4 text-primary animate-spin" />;
             case 'error':
                 return <XCircle className="w-4 h-4 text-red-500" />;
             default:
-                return <Clock className="w-4 h-4 text-gray-500" />;
+                return <Clock className="w-4 h-4 text-muted-foreground" />;
         }
     };
 
     const getStatusColor = (status: ProcessedPaper['processingStatus']) => {
         switch (status) {
             case 'completed':
-                return 'bg-green-100 text-green-800';
+                return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
             case 'processing':
-                return 'bg-blue-100 text-blue-800';
+                return 'bg-primary/10 text-primary';
             case 'error':
-                return 'bg-red-100 text-red-800';
+                return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
             default:
-                return 'bg-gray-100 text-gray-800';
+                return 'bg-muted text-muted-foreground';
         }
     };
 
     const getEvidenceLevelColor = (level: string) => {
         switch (level) {
             case 'High':
-                return 'bg-green-100 text-green-800';
+                return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
             case 'Medium':
-                return 'bg-yellow-100 text-yellow-800';
+                return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
             case 'Low':
-                return 'bg-red-100 text-red-800';
+                return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
             default:
-                return 'bg-gray-100 text-gray-800';
+                return 'bg-muted text-muted-foreground';
         }
     };
 
@@ -182,7 +182,7 @@ const PaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <FileText className="w-4 h-4 text-blue-500" />
+                            <FileText className="w-4 h-4 text-primary" />
                             <div>
                                 <p className="text-sm font-medium">Total Papers</p>
                                 <p className="text-2xl font-bold">{stats.total}</p>
@@ -194,7 +194,7 @@ const PaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <Clock className="w-4 h-4 text-gray-500" />
+                            <Clock className="w-4 h-4 text-muted-foreground" />
                             <div>
                                 <p className="text-sm font-medium">Pending</p>
                                 <p className="text-2xl font-bold">{stats.pending}</p>
@@ -206,7 +206,7 @@ const PaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <RefreshCw className="w-4 h-4 text-blue-500" />
+                            <RefreshCw className="w-4 h-4 text-primary" />
                             <div>
                                 <p className="text-sm font-medium">Processing</p>
                                 <p className="text-2xl font-bold">{stats.processing}</p>
@@ -230,7 +230,7 @@ const PaperManagement: React.FC = () => {
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex items-center space-x-2">
-                            <BarChart3 className="w-4 h-4 text-purple-500" />
+                            <BarChart3 className="w-4 h-4 text-accent" />
                             <div>
                                 <p className="text-sm font-medium">Progress</p>
                                 <p className="text-2xl font-bold">{stats.progress}%</p>

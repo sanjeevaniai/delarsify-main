@@ -5,6 +5,7 @@ import { Menu, X, ChevronDown, User, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -66,14 +67,21 @@ const Navbar = () => {
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'navbar-blur py-2' : 'bg-transparent py-4'
       }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-20">
           {/* Logo */}
-          <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="flex items-center">
+          <div className="flex-shrink-0 flex items-center pl-2">
+            <Link to="/" className="flex items-center" aria-label="DeLARSify home">
+              {/* Light-mode logo (dark wordmark) */}
               <img
-                src="/favicon.png"
-                alt="DeLARSify Logo"
-                className="w-16 h-16 object-contain"
+                src="/DeLARSify_logo_tight.png"
+                alt="DeLARSify"
+                className="h-16 w-auto object-contain block dark:hidden"
+              />
+              {/* Dark-mode logo (light wordmark) */}
+              <img
+                src="/DeLARSify_logo_dark.png"
+                alt="DeLARSify"
+                className="h-16 w-auto object-contain hidden dark:block"
               />
             </Link>
           </div>
@@ -87,20 +95,20 @@ const Navbar = () => {
                     <button
                       type="button"
                       onClick={(e) => handleDropdownToggle(item.name, e)}
-                      className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-sanjeevani-blue transition-all duration-300 flex items-center gap-1 hover:bg-white/50 cursor-pointer"
+                      className="px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary transition-all duration-300 flex items-center gap-1 hover:bg-muted cursor-pointer"
                     >
                       {item.name}
                       <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${activeDropdown === item.name ? 'rotate-180' : ''}`} />
                     </button>
 
                     {activeDropdown === item.name && (
-                      <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-2 z-[60] border animate-card-enter">
+                      <div className="absolute top-full left-0 mt-2 w-48 bg-card rounded-xl shadow-lg py-2 z-[60] border border-border animate-card-enter">
                         {item.dropdown.map((dropdownItem) => (
                           <Link
                             key={dropdownItem.name}
                             to={dropdownItem.href}
                             onClick={closeDropdown}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-sanjeevani-blue/10 hover:text-sanjeevani-blue transition-colors duration-200"
+                            className="block px-4 py-2 text-sm text-foreground hover:bg-primary/10 hover:text-primary transition-colors duration-200"
                           >
                             {dropdownItem.name}
                           </Link>
@@ -121,7 +129,7 @@ const Navbar = () => {
                         window.open(item.href, '_blank', 'noopener,noreferrer');
                       }
                     }}
-                    className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-primary transition-all duration-300 flex items-center gap-1 hover:bg-white/50"
+                    className="px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary transition-all duration-300 flex items-center gap-1 hover:bg-muted"
                   >
                     {item.name}
                     {item.external && (
@@ -134,11 +142,14 @@ const Navbar = () => {
               </div>
             ))}
 
+            {/* Theme toggle */}
+            <ThemeToggle className="ml-2 text-foreground" />
+
             {/* Auth Section */}
-            <div className="ml-4">
+            <div className="ml-2">
               {user ? (
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <div className="flex items-center gap-2 text-sm text-foreground">
                     <User className="w-4 h-4" />
                     <span className="hidden sm:inline">{user.email}</span>
                   </div>
@@ -163,7 +174,8 @@ const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="lg:hidden">
+          <div className="lg:hidden flex items-center gap-1">
+            <ThemeToggle className="text-foreground" />
             <Button
               variant="ghost"
               size="sm"
@@ -185,7 +197,7 @@ const Navbar = () => {
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noopener noreferrer" : undefined}
-                    className="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-primary hover:bg-white/50 transition-all duration-300 flex items-center gap-1"
+                    className="block px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary hover:bg-muted transition-all duration-300 flex items-center gap-1"
                     onClick={() => setIsOpen(false)}
                   >
                     {item.name}
@@ -201,7 +213,7 @@ const Navbar = () => {
                         <Link
                           key={dropdownItem.name}
                           to={dropdownItem.href}
-                          className="block px-3 py-2 text-xs text-gray-600 hover:text-sanjeevani-blue transition-colors duration-200"
+                          className="block px-3 py-2 text-xs text-muted-foreground hover:text-primary transition-colors duration-200"
                           onClick={() => setIsOpen(false)}
                         >
                           {dropdownItem.name}
@@ -213,10 +225,10 @@ const Navbar = () => {
               ))}
 
               {/* Mobile Auth Section */}
-              <div className="pt-4 border-t border-gray-200">
+              <div className="pt-4 border-t border-border">
                 {user ? (
                   <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm text-gray-700 px-3 py-2">
+                    <div className="flex items-center gap-2 text-sm text-foreground px-3 py-2">
                       <User className="w-4 h-4" />
                       <span>{user.email}</span>
                     </div>

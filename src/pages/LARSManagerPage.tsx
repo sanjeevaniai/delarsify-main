@@ -76,7 +76,7 @@ const LARSManagerPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="text-center">
                     <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                     <p className="text-muted-foreground">Loading LARS Manager...</p>
@@ -87,7 +87,7 @@ const LARSManagerPage = () => {
 
     if (!user) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="w-full max-w-md">
                     <CardHeader className="text-center">
                         <Users className="h-12 w-12 mx-auto mb-4 text-primary" />
@@ -118,9 +118,9 @@ const LARSManagerPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-background">
             {/* Header */}
-            <div className="bg-white border-b border-gray-200">
+            <div className="bg-card border-b border-border">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
                         <div className="flex items-center gap-4">
@@ -133,7 +133,7 @@ const LARSManagerPage = () => {
                                 <ArrowLeft className="w-4 h-4" />
                                 Back to Home
                             </Button>
-                            <div className="h-6 w-px bg-gray-300" />
+                            <div className="h-6 w-px bg-border" />
                             <div className="flex items-center gap-2">
                                 <Users className="w-5 h-5 text-primary" />
                                 <h1 className="text-xl font-semibold text-primary">LARS Manager</h1>

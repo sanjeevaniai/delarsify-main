@@ -27,7 +27,8 @@ export default {
 				foreground: 'hsl(var(--foreground))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
-					foreground: 'hsl(var(--primary-foreground))'
+					foreground: 'hsl(var(--primary-foreground))',
+					hover: 'hsl(var(--primary-hover))'
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
@@ -43,7 +44,8 @@ export default {
 				},
 				accent: {
 					DEFAULT: 'hsl(var(--accent))',
-					foreground: 'hsl(var(--accent-foreground))'
+					foreground: 'hsl(var(--accent-foreground))',
+					hover: 'hsl(var(--accent-hover))'
 				},
 				popover: {
 					DEFAULT: 'hsl(var(--popover))',
@@ -52,17 +54,6 @@ export default {
 				card: {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
-				},
-				sanjeevani: {
-					blue: 'hsl(270, 65%, 35%)', // Rich brinjal purple
-					'blue-light': 'hsl(270, 65%, 45%)',
-					'blue-dark': 'hsl(270, 65%, 25%)',
-					coral: 'hsl(180, 76%, 55%)', // Rich teal
-					mint: 'hsl(180, 76%, 55%)', // Rich teal
-					sunshine: 'hsl(47, 100%, 71%)',
-					lavender: 'hsl(180, 100%, 85%)', // Light teal
-					emerald: 'hsl(180, 76%, 55%)', // Rich teal
-					rose: 'hsl(348, 83%, 47%)'
 				}
 			},
 			borderRadius: {

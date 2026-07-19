@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -7,320 +7,206 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { CalendarIcon, Save, TrendingUp } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CalendarIcon, Save, TrendingUp, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import {
+    getLarsQuestionnaire,
+    scoreLars,
+    ApiError,
+    type LarsItem,
+    type LarsScoreResult,
+} from "@/lib/api";
+import { getLarsScores, saveLarsScore, type StoredLarsScore } from "@/lib/larsStore";
 
-interface SymptomEntry {
-  id: string;
-  user_id: string;
-  date: string;
-  flatus_incontinence: number;
-  liquid_stool_incontinence: number;
-  frequency: number;
-  clustering: number;
-  urgency: number;
-  notes?: string;
-  lars_score: number;
-  created_at: string;
-}
+/**
+ * Daily LARS symptom tracker. Uses the validated questionnaire and server-side
+ * scoring (Emmertsen & Laurberg 2012) — the same engine as the LARS Score page,
+ * so a tracked entry and a one-off score are computed identically. Persists to the
+ * patient record (local store) so trends appear on the dashboard.
+ */
+const categoryColor = (category: string) => {
+    if (category === 'No LARS') return 'bg-green-500';
+    if (category === 'Minor LARS') return 'bg-yellow-500';
+    return 'bg-red-500';
+};
 
-const symptomQuestions = [
-  {
-    key: 'flatus_incontinence',
-    question: 'Do you experience flatus incontinence?',
-    options: [
-      { value: 0, label: 'No, never', points: 0 },
-      { value: 1, label: 'Yes, less than once per week', points: 4 },
-      { value: 2, label: 'Yes, at least once per week', points: 7 }
-    ]
-  },
-  {
-    key: 'liquid_stool_incontinence',
-    question: 'Do you experience liquid stool incontinence?',
-    options: [
-      { value: 0, label: 'No, never', points: 0 },
-      { value: 1, label: 'Yes, less than once per week', points: 3 },
-      { value: 2, label: 'Yes, at least once per week', points: 11 }
-    ]
-  },
-  {
-    key: 'frequency',
-    question: 'How often do you open your bowels?',
-    options: [
-      { value: 0, label: '1-3 times per day', points: 0 },
-      { value: 1, label: '4-7 times per day', points: 2 },
-      { value: 2, label: 'More than 7 times per day', points: 5 }
-    ]
-  },
-  {
-    key: 'clustering',
-    question: 'Do you experience clustering (having to open your bowels within 1 hour of the last bowel opening)?',
-    options: [
-      { value: 0, label: 'No, never', points: 0 },
-      { value: 1, label: 'Yes, less than once per week', points: 9 },
-      { value: 2, label: 'Yes, at least once per week', points: 11 }
-    ]
-  },
-  {
-    key: 'urgency',
-    question: 'Do you experience urgency (having to rush to the toilet for fear of bowel accidents)?',
-    options: [
-      { value: 0, label: 'No, never', points: 0 },
-      { value: 1, label: 'Yes, less than once per week', points: 11 },
-      { value: 2, label: 'Yes, at least once per week', points: 16 }
-    ]
-  }
-];
+const LARSSymptomTracker = ({ onSaved }: { onSaved?: () => void }) => {
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    const [items, setItems] = useState<LarsItem[]>([]);
+    const [instrument, setInstrument] = useState('');
+    const [answers, setAnswers] = useState<Record<string, string>>({});
+    const [notes, setNotes] = useState("");
+    const [result, setResult] = useState<LarsScoreResult | null>(null);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [entries, setEntries] = useState<StoredLarsScore[]>([]);
+    const { toast } = useToast();
 
-const LARSSymptomTracker = () => {
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [symptoms, setSymptoms] = useState<Record<string, number>>({});
-  const [notes, setNotes] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [entries, setEntries] = useState<SymptomEntry[]>([]);
-  const { toast } = useToast();
+    useEffect(() => {
+        getLarsQuestionnaire()
+            .then((q) => { setItems(q.items); setInstrument(q.instrument); })
+            .catch((e) => setLoadError(e instanceof ApiError ? e.message : String(e)));
+        setEntries(getLarsScores());
+    }, []);
 
-  useEffect(() => {
-    loadEntries();
-  }, []);
+    const isComplete = items.length > 0 && items.every((i) => answers[i.id]);
 
-  const loadEntries = async () => {
-    try {
-      // Load from localStorage until database is set up
-      const savedEntries = localStorage.getItem('lars_symptoms');
-      if (savedEntries) {
-        setEntries(JSON.parse(savedEntries));
-      }
-    } catch (error) {
-      console.error('Error loading entries:', error);
-    }
-  };
+    const handleSave = async () => {
+        if (!isComplete) return;
+        setSaving(true);
+        try {
+            const res = await scoreLars(answers);
+            setResult(res);
+            saveLarsScore({
+                date: selectedDate.toISOString().slice(0, 10),
+                recorded_at: selectedDate.toISOString(),
+                answers,
+                result: res,
+                notes,
+            });
+            setEntries(getLarsScores());
+            toast({ title: "Saved", description: `LARS score ${res.total}/42 — ${res.category}` });
+            setAnswers({});
+            setNotes("");
+            onSaved?.();
+        } catch (e) {
+            toast({
+                title: "Couldn't save",
+                description: e instanceof ApiError ? e.message : String(e),
+                variant: "destructive",
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
 
-  const calculateScore = () => {
-    return symptomQuestions.reduce((total, question) => {
-      const selectedValue = symptoms[question.key] || 0;
-      const selectedOption = question.options.find(opt => opt.value === selectedValue);
-      return total + (selectedOption?.points || 0);
-    }, 0);
-  };
-
-  const getScoreCategory = (score: number) => {
-    if (score <= 20) return { category: 'No LARS', color: 'bg-green-500' };
-    if (score <= 29) return { category: 'Minor LARS', color: 'bg-yellow-500' };
-    return { category: 'Major LARS', color: 'bg-red-500' };
-  };
-
-  const getSymptomPattern = () => {
-    const frequencyScore = symptoms.frequency || 0;
-    const clusteringScore = symptoms.clustering || 0;
-    const incontinenceScore = (symptoms.flatus_incontinence || 0) + (symptoms.liquid_stool_incontinence || 0);
-    const urgencyScore = symptoms.urgency || 0;
-
-    // Based on research: PC1LARS (frequency-dominant) vs PC2LARS (incontinence-dominant)
-    if (frequencyScore + clusteringScore > incontinenceScore + urgencyScore) {
-      return { pattern: 'Frequency-Dominant (PC1LARS)', description: 'Higher bowel frequency and clustering symptoms' };
-    } else {
-      return { pattern: 'Incontinence-Dominant (PC2LARS)', description: 'Higher incontinence and urgency symptoms' };
-    }
-  };
-
-  const handleSave = async () => {
-    try {
-      setLoading(true);
-      const { data: session } = await supabase.auth.getSession();
-      if (!session.session?.user) {
-        toast({
-          title: "Error",
-          description: "Please sign in to save your symptoms",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const totalScore = calculateScore();
-      
-      // Create new entry for localStorage
-      const newEntry: SymptomEntry = {
-        id: Math.random().toString(36).substr(2, 9),
-        user_id: session.session.user.id,
-        date: selectedDate.toISOString().split('T')[0],
-        flatus_incontinence: symptoms.flatus_incontinence || 0,
-        liquid_stool_incontinence: symptoms.liquid_stool_incontinence || 0,
-        frequency: symptoms.frequency || 0,
-        clustering: symptoms.clustering || 0,
-        urgency: symptoms.urgency || 0,
-        notes: notes,
-        lars_score: totalScore,
-        created_at: new Date().toISOString()
-      };
-
-      // Save to localStorage
-      const existingEntries = JSON.parse(localStorage.getItem('lars_symptoms') || '[]');
-      const updatedEntries = [newEntry, ...existingEntries];
-      localStorage.setItem('lars_symptoms', JSON.stringify(updatedEntries));
-      setEntries(updatedEntries);
-
-      toast({
-        title: "Success",
-        description: "Symptoms saved successfully",
-      });
-
-      // Reset form
-      setSymptoms({});
-      setNotes("");
-    } catch (error) {
-      console.error('Error saving symptoms:', error);
-      toast({
-        title: "Error",
-        description: "Failed to save symptoms",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const currentScore = calculateScore();
-  const scoreInfo = getScoreCategory(currentScore);
-  const patternInfo = getSymptomPattern();
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Symptom Entry Form */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Daily Symptom Assessment</CardTitle>
-            <CardDescription>
-              Based on the validated LARS questionnaire (Emmertsen & Laurberg, 2012)
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Date Selection */}
-            <div>
-              <Label>Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start text-left font-normal">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : "Select date"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={(date) => date && setSelectedDate(date)}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            {/* Symptom Questions */}
-            {symptomQuestions.map((question) => (
-              <div key={question.key} className="space-y-3">
-                <Label className="text-sm font-medium">{question.question}</Label>
-                <RadioGroup
-                  value={symptoms[question.key]?.toString() || ""}
-                  onValueChange={(value) => setSymptoms(prev => ({
-                    ...prev,
-                    [question.key]: parseInt(value)
-                  }))}
-                >
-                  {question.options.map((option) => (
-                    <div key={option.value} className="flex items-center space-x-2">
-                      <RadioGroupItem value={option.value.toString()} />
-                      <Label className="text-sm cursor-pointer flex-1">
-                        {option.label}
-                        <span className="text-muted-foreground ml-2">({option.points} pts)</span>
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            ))}
-
-            {/* Notes */}
-            <div>
-              <Label>Additional Notes</Label>
-              <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Any additional observations about your symptoms..."
-                className="min-h-[80px]"
-              />
-            </div>
-
-            <Button onClick={handleSave} disabled={loading} className="w-full">
-              <Save className="w-4 h-4 mr-2" />
-              {loading ? "Saving..." : "Save Entry"}
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Current Score & Analysis */}
+    return (
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Current Assessment</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center space-y-4">
-                <div>
-                  <div className="text-4xl font-bold text-primary">{currentScore}</div>
-                  <div className="text-sm text-muted-foreground">/ 42 points</div>
-                </div>
-                <Badge className={`${scoreInfo.color} text-white`}>
-                  {scoreInfo.category}
-                </Badge>
-                <div className="text-sm text-muted-foreground">
-                  <p><strong>Symptom Pattern:</strong> {patternInfo.pattern}</p>
-                  <p className="mt-1">{patternInfo.description}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Symptom Entry Form */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Daily Symptom Assessment</CardTitle>
+                        <CardDescription>
+                            {instrument || 'Validated LARS questionnaire (Emmertsen & Laurberg, 2012)'}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div>
+                            <Label>Date</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="outline" className="w-full justify-start text-left font-normal">
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {selectedDate ? format(selectedDate, "PPP") : "Select date"}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar mode="single" selected={selectedDate} onSelect={(d) => d && setSelectedDate(d)} initialFocus />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <TrendingUp className="w-5 h-5 mr-2" />
-                Recent Entries
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {entries.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    No entries yet. Start tracking your symptoms!
-                  </p>
-                ) : (
-                  entries.slice(0, 5).map((entry, index) => (
-                    <div key={entry.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
-                        <p className="text-sm font-medium">
-                          {format(new Date(entry.date), "MMM dd")}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {entry.lars_score <= 20 ? 'No LARS' : entry.lars_score <= 29 ? 'Minor LARS' : 'Major LARS'}
-                        </p>
-                      </div>
-                      <Badge variant="outline">
-                        {entry.lars_score}/42
-                      </Badge>
-                    </div>
-                  ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                        {loadError ? (
+                            <Alert className="border-red-300">
+                                <AlertTriangle className="h-4 w-4 text-red-500" />
+                                <AlertDescription className="text-red-700 dark:text-red-300">
+                                    Couldn't load the validated questionnaire: {loadError}
+                                </AlertDescription>
+                            </Alert>
+                        ) : (
+                            items.map((item, index) => (
+                                <div key={item.id} className="space-y-3">
+                                    <Label className="text-sm font-medium">{index + 1}. {item.question}</Label>
+                                    <RadioGroup
+                                        value={answers[item.id] ?? ""}
+                                        onValueChange={(value) => setAnswers((prev) => ({ ...prev, [item.id]: value }))}
+                                    >
+                                        {item.options.map((option) => (
+                                            <div key={option.key} className="flex items-center space-x-2">
+                                                <RadioGroupItem value={option.key} id={`${item.id}-${option.key}`} />
+                                                <Label htmlFor={`${item.id}-${option.key}`} className="text-sm cursor-pointer flex-1">
+                                                    {option.label}
+                                                </Label>
+                                            </div>
+                                        ))}
+                                    </RadioGroup>
+                                </div>
+                            ))
+                        )}
+
+                        <div>
+                            <Label>Additional Notes</Label>
+                            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)}
+                                placeholder="Any additional observations about your symptoms..." className="min-h-[80px]" />
+                        </div>
+
+                        <Button onClick={handleSave} disabled={saving || !isComplete} className="w-full">
+                            <Save className="w-4 h-4 mr-2" />
+                            {saving ? "Saving…" : "Score & Save Entry"}
+                        </Button>
+                    </CardContent>
+                </Card>
+
+                {/* Latest result & history */}
+                <div className="space-y-6">
+                    <Card>
+                        <CardHeader><CardTitle>Latest Assessment</CardTitle></CardHeader>
+                        <CardContent>
+                            {result ? (
+                                <div className="text-center space-y-4">
+                                    <div>
+                                        <div className="text-4xl font-bold text-primary">{result.total}</div>
+                                        <div className="text-sm text-muted-foreground">/ {result.max_total} points</div>
+                                    </div>
+                                    <Badge className={`${categoryColor(result.category)} text-white`}>{result.category}</Badge>
+                                    <div className="space-y-1 text-left">
+                                        {items.map((item) => (
+                                            <div key={item.id} className="flex justify-between text-sm text-muted-foreground">
+                                                <span className="capitalize">{item.id.replace('_', ' ')}</span>
+                                                <span>{result.item_points[item.id]} pts</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground text-center py-6">
+                                    Answer all five items and save to see your validated score.
+                                </p>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center"><TrendingUp className="w-5 h-5 mr-2" />Recent Entries</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-3">
+                                {entries.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground text-center py-4">
+                                        No entries yet. Start tracking your symptoms!
+                                    </p>
+                                ) : (
+                                    entries.slice(0, 6).map((entry) => (
+                                        <div key={entry.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+                                            <div>
+                                                <p className="text-sm font-medium">{format(new Date(entry.date), "MMM dd, yyyy")}</p>
+                                                <p className="text-xs text-muted-foreground">{entry.result.category}</p>
+                                            </div>
+                                            <Badge variant="outline">{entry.result.total}/{entry.result.max_total}</Badge>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default LARSSymptomTracker;

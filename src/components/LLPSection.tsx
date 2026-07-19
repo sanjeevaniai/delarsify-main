@@ -229,24 +229,24 @@ const LLPSection = () => {
 
     const getRiskColor = (risk: string) => {
         switch (risk) {
-            case 'Low': return 'text-green-600 bg-green-100';
-            case 'Moderate': return 'text-yellow-600 bg-yellow-100';
-            case 'High': return 'text-red-600 bg-red-100';
-            default: return 'text-gray-600 bg-gray-100';
+            case 'Low': return 'text-green-700 bg-green-100 dark:text-green-300 dark:bg-green-900/30';
+            case 'Moderate': return 'text-yellow-700 bg-yellow-100 dark:text-yellow-300 dark:bg-yellow-900/30';
+            case 'High': return 'text-red-700 bg-red-100 dark:text-red-300 dark:bg-red-900/30';
+            default: return 'text-muted-foreground bg-muted';
         }
     };
 
     const getImpactColor = (impact: string) => {
         switch (impact) {
-            case 'Low': return 'text-green-600';
-            case 'Medium': return 'text-yellow-600';
-            case 'High': return 'text-red-600';
-            default: return 'text-gray-600';
+            case 'Low': return 'text-green-600 dark:text-green-400';
+            case 'Medium': return 'text-yellow-600 dark:text-yellow-400';
+            case 'High': return 'text-red-600 dark:text-red-400';
+            default: return 'text-muted-foreground';
         }
     };
 
     return (
-        <section id="llp" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary/5 via-white to-accent/5">
+        <section id="llp" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary/5 via-background to-accent/5">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-16">
@@ -486,7 +486,7 @@ const LLPSection = () => {
                                     <CardContent>
                                         <div className="space-y-3">
                                             {prediction.riskFactors.map((factor, index) => (
-                                                <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                                <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                                                     <div>
                                                         <p className="font-medium">{factor.factor}</p>
                                                         <p className="text-sm text-muted-foreground">{factor.description}</p>
@@ -540,7 +540,7 @@ const LLPSection = () => {
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">📚</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Understanding LARS</h4>
@@ -555,7 +555,7 @@ const LLPSection = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">🔬</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Risk Factors & Prevention</h4>
@@ -570,7 +570,7 @@ const LLPSection = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">🏥</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Treatment Options</h4>
@@ -585,7 +585,7 @@ const LLPSection = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-yellow-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">🍎</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Diet & Nutrition</h4>
@@ -600,7 +600,7 @@ const LLPSection = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">💪</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Quality of Life</h4>
@@ -615,7 +615,7 @@ const LLPSection = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-indigo-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">📊</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Research & Evidence</h4>

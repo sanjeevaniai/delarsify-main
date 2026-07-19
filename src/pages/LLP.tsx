@@ -21,239 +21,88 @@ import {
     Shield
 } from 'lucide-react';
 import RoleGuard from '@/components/RoleGuard';
+import ThemeToggle from '@/components/ThemeToggle';
+import { predictLLP, LLPResponse, ApiError } from '@/lib/api';
 
 interface RiskFactors {
     age: number;
     gender: string;
     bmi: number;
-    tumorLocation: string;
     anastomosisHeight: number;
     neoadjuvantTherapy: boolean;
-    adjuvantTherapy: boolean;
-    stomaCreation: boolean;
-    previousAbdominalSurgery: boolean;
+    totalMesorectalExcision: boolean;
+    defunctioningStoma: boolean;
     diabetes: boolean;
     smoking: boolean;
 }
 
-interface PredictionResult {
-    overallRisk: 'Low' | 'Moderate' | 'High';
-    riskScore: number;
-    confidence: number;
-    recommendations: string[];
-    riskFactors: {
-        factor: string;
-        impact: 'Low' | 'Medium' | 'High';
-        description: string;
-    }[];
-}
+type PredictionResponse = LLPResponse;
 
 const LLP = () => {
     const [riskFactors, setRiskFactors] = useState<RiskFactors>({
         age: 65,
         gender: 'male',
         bmi: 25,
-        tumorLocation: 'rectum',
         anastomosisHeight: 5,
         neoadjuvantTherapy: false,
-        adjuvantTherapy: false,
-        stomaCreation: false,
-        previousAbdominalSurgery: false,
+        totalMesorectalExcision: false,
+        defunctioningStoma: false,
         diabetes: false,
         smoking: false
     });
 
-    const [prediction, setPrediction] = useState<PredictionResult | null>(null);
+    const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
     const [isCalculating, setIsCalculating] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
 
     const calculateRisk = async () => {
         setIsCalculating(true);
+        setError(null);
+        setPrediction(null);
 
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        // Mock risk calculation algorithm
-        let riskScore = 0;
-        const riskFactorDetails: { factor: string; impact: 'Low' | 'Medium' | 'High'; description: string }[] = [];
-
-        // Age factor
-        if (riskFactors.age > 70) {
-            riskScore += 15;
-            riskFactorDetails.push({
-                factor: 'Age > 70',
-                impact: 'High',
-                description: 'Older age increases LARS risk'
+        try {
+            // Map the form to the backend schema. Only fields the LLP v0 model
+            // consumes are sent; unsupported UI fields are intentionally omitted.
+            const data = await predictLLP({
+                anastomosis_height_cm: riskFactors.anastomosisHeight,
+                neoadjuvant_radiotherapy: riskFactors.neoadjuvantTherapy,
+                total_mesorectal_excision: riskFactors.totalMesorectalExcision,
+                defunctioning_stoma: riskFactors.defunctioningStoma,
+                age: riskFactors.age,
+                sex: riskFactors.gender,
+                bmi: riskFactors.bmi,
+                smoker: riskFactors.smoking,
+                diabetes: riskFactors.diabetes,
             });
-        } else if (riskFactors.age > 60) {
-            riskScore += 8;
-            riskFactorDetails.push({
-                factor: 'Age 60-70',
-                impact: 'Medium',
-                description: 'Moderate age-related risk'
-            });
-        }
-
-        // Gender factor
-        if (riskFactors.gender === 'female') {
-            riskScore += 10;
-            riskFactorDetails.push({
-                factor: 'Female gender',
-                impact: 'High',
-                description: 'Women have higher LARS risk'
-            });
-        }
-
-        // BMI factor
-        if (riskFactors.bmi > 30) {
-            riskScore += 12;
-            riskFactorDetails.push({
-                factor: 'Obesity (BMI > 30)',
-                impact: 'High',
-                description: 'Obesity increases surgical complexity'
-            });
-        } else if (riskFactors.bmi > 25) {
-            riskScore += 5;
-            riskFactorDetails.push({
-                factor: 'Overweight (BMI 25-30)',
-                impact: 'Medium',
-                description: 'Moderate weight-related risk'
-            });
-        }
-
-        // Tumor location
-        if (riskFactors.tumorLocation === 'low_rectum') {
-            riskScore += 20;
-            riskFactorDetails.push({
-                factor: 'Low rectal tumor',
-                impact: 'High',
-                description: 'Lower anastomosis increases LARS risk'
-            });
-        } else if (riskFactors.tumorLocation === 'rectum') {
-            riskScore += 10;
-            riskFactorDetails.push({
-                factor: 'Rectal tumor',
-                impact: 'Medium',
-                description: 'Rectal location increases risk'
-            });
-        }
-
-        // Anastomosis height
-        if (riskFactors.anastomosisHeight < 3) {
-            riskScore += 25;
-            riskFactorDetails.push({
-                factor: 'Very low anastomosis (&lt; 3cm)',
-                impact: 'High',
-                description: 'Very low anastomosis significantly increases risk'
-            });
-        } else if (riskFactors.anastomosisHeight < 5) {
-            riskScore += 15;
-            riskFactorDetails.push({
-                factor: 'Low anastomosis (3-5cm)',
-                impact: 'High',
-                description: 'Low anastomosis increases risk'
-            });
-        }
-
-        // Treatment factors
-        if (riskFactors.neoadjuvantTherapy) {
-            riskScore += 8;
-            riskFactorDetails.push({
-                factor: 'Neoadjuvant therapy',
-                impact: 'Medium',
-                description: 'Pre-surgery treatment may affect function'
-            });
-        }
-
-        if (riskFactors.adjuvantTherapy) {
-            riskScore += 6;
-            riskFactorDetails.push({
-                factor: 'Adjuvant therapy',
-                impact: 'Medium',
-                description: 'Post-surgery treatment may affect recovery'
-            });
-        }
-
-        // Medical history
-        if (riskFactors.diabetes) {
-            riskScore += 5;
-            riskFactorDetails.push({
-                factor: 'Diabetes',
-                impact: 'Medium',
-                description: 'Diabetes may affect healing'
-            });
-        }
-
-        if (riskFactors.smoking) {
-            riskScore += 8;
-            riskFactorDetails.push({
-                factor: 'Smoking',
-                impact: 'High',
-                description: 'Smoking impairs healing and function'
-            });
-        }
-
-        // Determine risk level
-        let overallRisk: 'Low' | 'Moderate' | 'High';
-        if (riskScore < 30) {
-            overallRisk = 'Low';
-        } else if (riskScore < 60) {
-            overallRisk = 'Moderate';
-        } else {
-            overallRisk = 'High';
-        }
-
-        // Generate recommendations
-        const recommendations: string[] = [];
-        if (overallRisk === 'High') {
-            recommendations.push('Consider prehabilitation program');
-            recommendations.push('Discuss stoma options with surgeon');
-            recommendations.push('Plan for intensive post-surgery support');
-            recommendations.push('Consider referral to LARS specialist');
-        } else if (overallRisk === 'Moderate') {
-            recommendations.push('Optimize pre-surgery health');
-            recommendations.push('Plan for post-surgery monitoring');
-            recommendations.push('Consider dietary counseling');
-        } else {
-            recommendations.push('Maintain current health status');
-            recommendations.push('Standard post-surgery care plan');
-        }
-
-        const result: PredictionResult = {
-            overallRisk,
-            riskScore: Math.min(riskScore, 100),
-            confidence: Math.max(75, 100 - riskScore * 0.3),
-            recommendations,
-            riskFactors: riskFactorDetails
-        };
-
-        setPrediction(result);
-        setIsCalculating(false);
-    };
-
-    const getRiskColor = (risk: string) => {
-        switch (risk) {
-            case 'Low': return 'text-green-600 bg-green-100';
-            case 'Moderate': return 'text-yellow-600 bg-yellow-100';
-            case 'High': return 'text-red-600 bg-red-100';
-            default: return 'text-gray-600 bg-gray-100';
+            setPrediction(data);
+        } catch (e) {
+            setError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e));
+        } finally {
+            setIsCalculating(false);
         }
     };
 
-    const getImpactColor = (impact: string) => {
-        switch (impact) {
-            case 'Low': return 'text-green-600';
-            case 'Medium': return 'text-yellow-600';
-            case 'High': return 'text-red-600';
-            default: return 'text-gray-600';
+    const getBandColor = (band: string) => {
+        switch (band) {
+            case 'Lower': return 'text-green-600 bg-green-100';
+            case 'Intermediate': return 'text-yellow-600 bg-yellow-100';
+            case 'Higher': return 'text-red-600 bg-red-100';
+            default: return 'text-muted-foreground bg-muted';
         }
+    };
+
+    const getEffectColor = (effect: string) => {
+        if (effect === 'increases risk') return 'text-red-600 border-red-200';
+        if (effect === 'decreases risk') return 'text-green-600 border-green-200';
+        return 'text-muted-foreground border-border';
     };
 
     return (
         <RoleGuard allowedRoles={['survivor', 'caregiver', 'clinician']}>
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen bg-background">
                 {/* Header */}
-                <div className="bg-white border-b border-gray-200">
+                <div className="bg-card border-b border-border">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex items-center justify-between h-16">
                             <div className="flex items-center gap-4">
@@ -266,12 +115,13 @@ const LLP = () => {
                                     <ArrowLeft className="w-4 h-4" />
                                     Back to Home
                                 </Button>
-                                <div className="h-6 w-px bg-gray-300" />
+                                <div className="h-6 w-px bg-border" />
                                 <div className="flex items-center gap-2">
                                     <Shield className="w-5 h-5 text-primary" />
                                     <h1 className="text-xl font-semibold text-primary">LARS Likelihood Predictor (LLP)</h1>
                                 </div>
                             </div>
+                            <ThemeToggle />
                         </div>
                     </div>
                 </div>
@@ -283,8 +133,9 @@ const LLP = () => {
                             LARS Likelihood Predictor (LLP)
                         </h2>
                         <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                            Advanced AI-powered tool that predicts LARS severity before surgery, enabling proactive treatment planning and personalized care strategies. 
-                            Enhanced with comprehensive educational modules and evidence-based learning resources.
+                            A transparent, literature-informed estimate of the probability of major LARS before
+                            surgery — built to support counselling and shared decision-making. This is an illustrative
+                            v0 model, not a validated clinical tool.
                         </p>
                     </div>
 
@@ -344,31 +195,18 @@ const LLP = () => {
                                         </div>
                                     </div>
 
-                                    {/* Tumor Information */}
+                                    {/* Surgical / Tumor Information */}
                                     <div className="space-y-4">
-                                        <h4 className="font-semibold text-lg">Tumor Information</h4>
+                                        <h4 className="font-semibold text-lg">Surgical Information</h4>
                                         <div>
-                                            <Label htmlFor="tumorLocation">Tumor Location</Label>
-                                            <Select value={riskFactors.tumorLocation} onValueChange={(value) => setRiskFactors(prev => ({ ...prev, tumorLocation: value }))}>
-                                                <SelectTrigger>
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="colon">Colon</SelectItem>
-                                                    <SelectItem value="rectum">Rectum</SelectItem>
-                                                    <SelectItem value="low_rectum">Low Rectum (&lt; 5cm)</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="anastomosisHeight">Anastomosis Height (cm)</Label>
+                                            <Label htmlFor="anastomosisHeight">Anastomosis Height (cm above anal verge)</Label>
                                             <Input
                                                 id="anastomosisHeight"
                                                 type="number"
                                                 value={riskFactors.anastomosisHeight}
                                                 onChange={(e) => setRiskFactors(prev => ({ ...prev, anastomosisHeight: parseFloat(e.target.value) || 0 }))}
                                                 min="0"
-                                                max="15"
+                                                max="25"
                                                 step="0.5"
                                             />
                                         </div>
@@ -386,27 +224,27 @@ const LLP = () => {
                                                     onChange={(e) => setRiskFactors(prev => ({ ...prev, neoadjuvantTherapy: e.target.checked }))}
                                                     className="rounded"
                                                 />
-                                                <Label htmlFor="neoadjuvant">Neoadjuvant therapy</Label>
+                                                <Label htmlFor="neoadjuvant">Neoadjuvant radiotherapy</Label>
                                             </div>
                                             <div className="flex items-center space-x-2">
                                                 <input
                                                     type="checkbox"
-                                                    id="adjuvant"
-                                                    checked={riskFactors.adjuvantTherapy}
-                                                    onChange={(e) => setRiskFactors(prev => ({ ...prev, adjuvantTherapy: e.target.checked }))}
+                                                    id="tme"
+                                                    checked={riskFactors.totalMesorectalExcision}
+                                                    onChange={(e) => setRiskFactors(prev => ({ ...prev, totalMesorectalExcision: e.target.checked }))}
                                                     className="rounded"
                                                 />
-                                                <Label htmlFor="adjuvant">Adjuvant therapy</Label>
+                                                <Label htmlFor="tme">Total mesorectal excision (TME)</Label>
                                             </div>
                                             <div className="flex items-center space-x-2">
                                                 <input
                                                     type="checkbox"
-                                                    id="stoma"
-                                                    checked={riskFactors.stomaCreation}
-                                                    onChange={(e) => setRiskFactors(prev => ({ ...prev, stomaCreation: e.target.checked }))}
+                                                    id="defunctioningStoma"
+                                                    checked={riskFactors.defunctioningStoma}
+                                                    onChange={(e) => setRiskFactors(prev => ({ ...prev, defunctioningStoma: e.target.checked }))}
                                                     className="rounded"
                                                 />
-                                                <Label htmlFor="stoma">Stoma creation planned</Label>
+                                                <Label htmlFor="defunctioningStoma">Defunctioning (diverting) stoma</Label>
                                             </div>
                                         </div>
                                     </div>
@@ -435,16 +273,6 @@ const LLP = () => {
                                                 />
                                                 <Label htmlFor="smoking">Current smoker</Label>
                                             </div>
-                                            <div className="flex items-center space-x-2">
-                                                <input
-                                                    type="checkbox"
-                                                    id="previousSurgery"
-                                                    checked={riskFactors.previousAbdominalSurgery}
-                                                    onChange={(e) => setRiskFactors(prev => ({ ...prev, previousAbdominalSurgery: e.target.checked }))}
-                                                    className="rounded"
-                                                />
-                                                <Label htmlFor="previousSurgery">Previous abdominal surgery</Label>
-                                            </div>
                                         </div>
                                     </div>
 
@@ -471,91 +299,128 @@ const LLP = () => {
 
                         {/* Results */}
                         <div className="space-y-6">
-                            {prediction ? (
+                            {/* v0 status banner — always visible so results are never mistaken for a validated tool */}
+                            <Alert className="border-amber-300 bg-amber-50">
+                                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                                <AlertDescription className="text-amber-900">
+                                    <strong>LLP v0 — illustrative, not validated.</strong> Estimates come from
+                                    literature-informed priors that have <strong>not</strong> been trained or
+                                    calibrated on real patient outcomes. <strong>Not for clinical decisions.</strong>
+                                </AlertDescription>
+                            </Alert>
+
+                            {error ? (
+                                <Card className="border-red-300">
+                                    <CardContent className="p-8 text-center">
+                                        <AlertTriangle className="w-16 h-16 text-red-500 mx-auto mb-4" />
+                                        <h3 className="text-lg font-semibold mb-2 text-red-700">Prediction unavailable</h3>
+                                        <p className="text-muted-foreground break-words">{error}</p>
+                                        <p className="text-xs text-muted-foreground mt-4">
+                                            No result is shown because the LLP engine could not be reached — nothing here is fabricated.
+                                        </p>
+                                    </CardContent>
+                                </Card>
+                            ) : prediction ? (
                                 <>
-                                    {/* Overall Risk */}
+                                    {/* Probability + risk band */}
                                     <Card>
                                         <CardHeader>
                                             <CardTitle className="flex items-center">
                                                 <Target className="w-5 h-5 mr-2 text-primary" />
-                                                Risk Assessment Results
+                                                Probability of Major LARS
                                             </CardTitle>
+                                            <CardDescription>
+                                                Estimated pre-operative probability of major LARS (LARS score ≥ 30)
+                                            </CardDescription>
                                         </CardHeader>
                                         <CardContent className="space-y-4">
                                             <div className="text-center">
-                                                <Badge className={`text-lg px-4 py-2 ${getRiskColor(prediction.overallRisk)}`}>
-                                                    {prediction.overallRisk} Risk
+                                                <div className="text-5xl font-bold text-primary mb-2">
+                                                    {Math.round(prediction.clinician_view.probability_major_lars * 100)}%
+                                                </div>
+                                                <Badge className={`text-lg px-4 py-2 ${getBandColor(prediction.clinician_view.risk_band)}`}>
+                                                    {prediction.clinician_view.risk_band} risk band
                                                 </Badge>
                                                 <div className="mt-4">
-                                                    <div className="flex justify-between text-sm mb-2">
-                                                        <span>Risk Score</span>
-                                                        <span>{prediction.riskScore}/100</span>
-                                                    </div>
-                                                    <Progress value={prediction.riskScore} className="h-3" />
+                                                    <Progress value={prediction.clinician_view.probability_major_lars * 100} className="h-3" />
                                                 </div>
-                                                <div className="mt-4">
-                                                    <div className="flex justify-between text-sm mb-2">
-                                                        <span>Confidence</span>
-                                                        <span>{Math.round(prediction.confidence)}%</span>
-                                                    </div>
-                                                    <Progress value={prediction.confidence} className="h-2" />
-                                                </div>
+                                                <p className="text-sm text-muted-foreground mt-4">
+                                                    {prediction.clinician_view.interpretation}
+                                                </p>
                                             </div>
+                                            {/* Confidence — shown prominently, not buried */}
+                                            <Alert>
+                                                <Info className="w-4 h-4" />
+                                                <AlertDescription>
+                                                    <strong>Confidence:</strong> {prediction.clinician_view.confidence}
+                                                </AlertDescription>
+                                            </Alert>
+                                            <p className="text-xs text-muted-foreground text-right">
+                                                Model version: {prediction.model_version}
+                                            </p>
                                         </CardContent>
                                     </Card>
 
-                                    {/* Risk Factors */}
+                                    {/* Top contributing factors */}
                                     <Card>
                                         <CardHeader>
                                             <CardTitle className="flex items-center">
                                                 <BarChart3 className="w-5 h-5 mr-2 text-primary" />
-                                                Contributing Risk Factors
+                                                Top Contributing Factors
                                             </CardTitle>
                                         </CardHeader>
                                         <CardContent>
-                                            <div className="space-y-3">
-                                                {prediction.riskFactors.map((factor, index) => (
-                                                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                                        <div>
-                                                            <p className="font-medium">{factor.factor}</p>
-                                                            <p className="text-sm text-muted-foreground">{factor.description}</p>
+                                            {prediction.clinician_view.top_contributing_factors.length > 0 ? (
+                                                <div className="space-y-3">
+                                                    {prediction.clinician_view.top_contributing_factors.map((factor, index) => (
+                                                        <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                                                            <div>
+                                                                <p className="font-medium">{factor.factor}</p>
+                                                                <p className="text-sm text-muted-foreground">{factor.detail}</p>
+                                                            </div>
+                                                            <Badge variant="outline" className={getEffectColor(factor.effect)}>
+                                                                {factor.effect}
+                                                            </Badge>
                                                         </div>
-                                                        <Badge className={getImpactColor(factor.impact)}>
-                                                            {factor.impact}
-                                                        </Badge>
-                                                    </div>
-                                                ))}
-                                            </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="text-sm text-muted-foreground">
+                                                    No individual factor had a meaningful effect for this profile.
+                                                </p>
+                                            )}
                                         </CardContent>
                                     </Card>
 
-                                    {/* Recommendations */}
+                                    {/* Patient plain-language view */}
                                     <Card>
                                         <CardHeader>
                                             <CardTitle className="flex items-center">
                                                 <CheckCircle className="w-5 h-5 mr-2 text-primary" />
-                                                Recommendations
+                                                What This Means (Plain Language)
                                             </CardTitle>
                                         </CardHeader>
-                                        <CardContent>
-                                            <div className="space-y-2">
-                                                {prediction.recommendations.map((rec, index) => (
-                                                    <div key={index} className="flex items-start space-x-2">
-                                                        <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                                                        <p className="text-sm">{rec}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
+                                        <CardContent className="space-y-3">
+                                            <p className="text-sm">{prediction.patient_view.plain_language}</p>
+                                            <p className="text-sm text-muted-foreground">{prediction.patient_view.what_it_means}</p>
                                         </CardContent>
                                     </Card>
+
+                                    {/* Disclaimer from the engine */}
+                                    <Alert className="border-amber-300 bg-amber-50">
+                                        <AlertTriangle className="w-4 h-4 text-amber-600" />
+                                        <AlertDescription className="text-amber-900">
+                                            <strong>Disclaimer:</strong> {prediction.disclaimer}
+                                        </AlertDescription>
+                                    </Alert>
                                 </>
                             ) : (
                                 <Card>
                                     <CardContent className="p-8 text-center">
                                         <Brain className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                                        <h3 className="text-lg font-semibold mb-2">Ready to Calculate Risk</h3>
+                                        <h3 className="text-lg font-semibold mb-2">Ready to Estimate Likelihood</h3>
                                         <p className="text-muted-foreground">
-                                            Fill in the patient information and click "Calculate LARS Risk" to get personalized predictions.
+                                            Fill in the patient information and click "Calculate LARS Risk" to query the LLP v0 engine.
                                         </p>
                                     </CardContent>
                                 </Card>
@@ -569,7 +434,7 @@ const LLP = () => {
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">📚</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Understanding LARS</h4>
@@ -584,7 +449,7 @@ const LLP = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">🔬</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Risk Factors & Prevention</h4>
@@ -599,7 +464,7 @@ const LLP = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">🏥</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Treatment Options</h4>
@@ -614,7 +479,7 @@ const LLP = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-yellow-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">🍎</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Diet & Nutrition</h4>
@@ -629,7 +494,7 @@ const LLP = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">💪</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Quality of Life</h4>
@@ -644,7 +509,7 @@ const LLP = () => {
 
                             <Card className="p-6">
                                 <div className="text-center mb-4">
-                                    <div className="bg-indigo-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                    <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                         <span className="text-2xl">📊</span>
                                     </div>
                                     <h4 className="font-semibold text-primary mb-2">Research & Evidence</h4>
@@ -687,11 +552,13 @@ const LLP = () => {
                     </div>
 
                     {/* Information Alert */}
-                    <Alert className="mt-8">
-                        <Info className="w-4 h-4" />
-                        <AlertDescription>
-                            <strong>Disclaimer:</strong> This tool provides risk estimates based on current research and should be used as a clinical decision support tool.
-                            Always consult with healthcare professionals for medical decisions. The algorithm is based on published research and may not account for all individual factors.
+                    <Alert className="mt-8 border-amber-300 bg-amber-50">
+                        <AlertTriangle className="w-4 h-4 text-amber-600" />
+                        <AlertDescription className="text-amber-900">
+                            <strong>LLP v0 is illustrative, not a validated clinical tool.</strong> Its estimates
+                            are based on literature-informed priors that have not been trained or calibrated on real
+                            patient outcomes, and must not be used for clinical decisions. Always consult qualified
+                            healthcare professionals for medical decisions.
                         </AlertDescription>
                     </Alert>
                 </div>

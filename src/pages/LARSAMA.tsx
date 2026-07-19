@@ -76,7 +76,7 @@ const LARSAMA = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="text-center">
                     <Bot className="h-16 w-16 mx-auto mb-4 text-primary animate-pulse" />
                     <p className="text-muted-foreground">Loading LARS AMA Agent...</p>
@@ -86,9 +86,9 @@ const LARSAMA = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-background">
             {/* Header */}
-            <div className="bg-white border-b border-gray-200">
+            <div className="bg-card border-b border-border">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
                         <div className="flex items-center gap-4">
@@ -101,13 +101,13 @@ const LARSAMA = () => {
                                 <ArrowLeft className="w-4 h-4" />
                                 Back to Home
                             </Button>
-                            <div className="h-6 w-px bg-gray-300" />
+                            <div className="h-6 w-px bg-border" />
                             <h1 className="text-xl font-semibold text-primary">LARS AMA Agent</h1>
                         </div>
 
                         {user && (
                             <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2 text-sm text-gray-700">
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                     <User className="w-4 h-4" />
                                     <span className="hidden sm:inline">{user.email}</span>
                                 </div>
@@ -131,7 +131,7 @@ const LARSAMA = () => {
                     <>
                         {/* User Info */}
                         <div className="flex justify-center mb-6">
-                            <div className="bg-white rounded-lg p-4 flex items-center gap-4 shadow-sm border">
+                            <div className="bg-card rounded-lg p-4 flex items-center gap-4 shadow-sm border">
                                 <div className="flex items-center gap-3">
                                     <User className="h-5 w-5 text-primary" />
                                     <span className="text-sm text-muted-foreground">Signed in as: </span>
@@ -156,7 +156,7 @@ const LARSAMA = () => {
 
                                 <TabsContent value="chat">
                                     {/* Main Chat Interface */}
-                                    <div className="bg-white rounded-lg shadow-sm border max-w-4xl mx-auto mb-8">
+                                    <div className="bg-card rounded-lg shadow-sm border max-w-4xl mx-auto mb-8">
                                         <ChatInterface user={user} suggestedQuestion={selectedQuestion} />
                                     </div>
 
@@ -189,7 +189,7 @@ const LARSAMA = () => {
                     </>
                 ) : (
                     /* Login Prompt */
-                    <div className="bg-white rounded-lg shadow-sm border max-w-2xl mx-auto text-center p-12">
+                    <div className="bg-card rounded-lg shadow-sm border max-w-2xl mx-auto text-center p-12">
                         <img
                             src="/sia-avatar.png"
                             alt="SIA Avatar"
@@ -257,7 +257,7 @@ const LARSAMA = () => {
 
                         <div className="grid md:grid-cols-3 gap-6">
                             <div className="text-center">
-                                <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                     <span className="text-2xl">📊</span>
                                 </div>
                                 <h4 className="font-semibold text-primary mb-2">Clinical Studies</h4>
@@ -265,7 +265,7 @@ const LARSAMA = () => {
                             </div>
 
                             <div className="text-center">
-                                <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                     <span className="text-2xl">🏥</span>
                                 </div>
                                 <h4 className="font-semibold text-primary mb-2">Expert Guidelines</h4>
@@ -273,7 +273,7 @@ const LARSAMA = () => {
                             </div>
 
                             <div className="text-center">
-                                <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                                     <span className="text-2xl">⚡</span>
                                 </div>
                                 <h4 className="font-semibold text-primary mb-2">Real-time Updates</h4>
@@ -297,7 +297,7 @@ const LARSAMA = () => {
                             "Psychological Support",
                             "Long-term Follow-up"
                         ].map((area, index) => (
-                            <div key={index} className="bg-white/50 rounded-lg p-4 text-center border border-primary/20">
+                            <div key={index} className="bg-card/50 rounded-lg p-4 text-center border border-primary/20">
                                 <p className="text-sm font-medium text-primary">{area}</p>
                             </div>
                         ))}

@@ -80,10 +80,10 @@ const ClinicianDashboard = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'mild': return 'bg-green-100 text-green-800';
-            case 'moderate': return 'bg-yellow-100 text-yellow-800';
-            case 'severe': return 'bg-red-100 text-red-800';
-            default: return 'bg-gray-100 text-gray-800';
+            case 'mild': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+            case 'moderate': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+            case 'severe': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+            default: return 'bg-muted text-muted-foreground';
         }
     };
 
@@ -185,7 +185,7 @@ const ClinicianDashboard = () => {
                                     <div className="flex gap-4">
                                         <div className="flex-1">
                                             <div className="relative">
-                                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                                                 <Input
                                                     placeholder="Search patients..."
                                                     value={searchTerm}
@@ -359,14 +359,14 @@ const ClinicianDashboard = () => {
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-3">
-                                <div className="flex items-center space-x-3 p-2 bg-gray-50 rounded">
+                                <div className="flex items-center space-x-3 p-2 bg-muted rounded">
                                     <CheckCircle className="w-4 h-4 text-green-500" />
                                     <div className="text-sm">
                                         <p className="font-medium">Patient John Smith</p>
                                         <p className="text-muted-foreground">Updated LARS score</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center space-x-3 p-2 bg-gray-50 rounded">
+                                <div className="flex items-center space-x-3 p-2 bg-muted rounded">
                                     <FileText className="w-4 h-4 text-primary" />
                                     <div className="text-sm">
                                         <p className="font-medium">New clinical note</p>

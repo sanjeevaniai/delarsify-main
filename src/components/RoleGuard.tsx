@@ -81,7 +81,7 @@ const RoleGuard = ({
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="text-center">
                     <Shield className="h-16 w-16 mx-auto mb-4 text-primary animate-pulse" />
                     <p className="text-muted-foreground">Checking access permissions...</p>
@@ -93,7 +93,7 @@ const RoleGuard = ({
     // Not authenticated and auth is required
     if (requireAuth && !user) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="w-full max-w-md">
                     <CardHeader className="text-center">
                         <Shield className="h-12 w-12 mx-auto mb-4 text-primary" />
@@ -126,7 +126,7 @@ const RoleGuard = ({
     // Authenticated but no role assigned
     if (user && !userRole) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="w-full max-w-md">
                     <CardHeader className="text-center">
                         <User className="h-12 w-12 mx-auto mb-4 text-primary" />
@@ -159,7 +159,7 @@ const RoleGuard = ({
     // Check if user role is allowed
     if (user && userRole && !allowedRoles.includes(userRole as any)) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="w-full max-w-md">
                     <CardHeader className="text-center">
                         <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-yellow-500" />

@@ -14,7 +14,7 @@ const RoleBasedDashboard = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="text-center">
                     <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary" />
                     <p className="text-lg text-muted-foreground">Loading your dashboard...</p>
@@ -25,7 +25,7 @@ const RoleBasedDashboard = () => {
 
     if (!role) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="max-w-md w-full">
                     <CardHeader className="text-center">
                         <CardTitle>Profile Setup Required</CardTitle>
@@ -52,7 +52,7 @@ const RoleBasedDashboard = () => {
 
     if (isRejected) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="max-w-md w-full">
                     <CardHeader className="text-center">
                         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
@@ -80,7 +80,7 @@ const RoleBasedDashboard = () => {
 
     if (isPending) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <Card className="max-w-md w-full">
                     <CardHeader className="text-center">
                         <Loader2 className="w-12 h-12 text-primary mx-auto mb-4 animate-spin" />
@@ -122,7 +122,7 @@ const RoleBasedDashboard = () => {
             return <ClinicianDashboard />; // Admin can use clinician dashboard for now
         default:
             return (
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+                <div className="min-h-screen bg-background flex items-center justify-center p-4">
                     <Card className="max-w-md w-full">
                         <CardHeader className="text-center">
                             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />

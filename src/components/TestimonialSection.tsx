@@ -144,14 +144,14 @@ const TestimonialSection = () => {
 
   return (
     <section id="testimonials" className="py-20 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-blue-50/40 to-accent/5"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-muted/40 to-accent/5"></div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-6">
             Real LARS Experiences
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Authentic stories from cancer survivors living with Low Anterior Resection Syndrome (LARS). Names anonymized for privacy.
           </p>
         </div>
@@ -176,33 +176,33 @@ const TestimonialSection = () => {
                     } transition-all duration-700`}
                 >
                   <div className="relative">
-                    <Quote className="absolute top-0 right-4 w-8 h-8 text-sanjeevani-blue/20" />
+                    <Quote className="absolute top-0 right-4 w-8 h-8 text-primary/20" />
 
                     <div className="flex items-center mb-4">
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-sanjeevani-blue to-sanjeevani-coral flex items-center justify-center text-2xl floating-element">
+                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-2xl floating-element">
                         {testimonial.avatar}
                       </div>
                       <div className="ml-4">
-                        <h4 className="font-bold text-gray-800">Age {testimonial.ageRange}</h4>
-                        <p className="text-sm text-sanjeevani-blue font-medium">{testimonial.location}</p>
+                        <h4 className="font-bold text-foreground">Age {testimonial.ageRange}</h4>
+                        <p className="text-sm text-primary font-medium">{testimonial.location}</p>
                       </div>
                     </div>
 
                     <div className="mb-4">
-                      <h5 className="text-sm font-semibold text-gray-800 mb-2">Challenge:</h5>
-                      <p className="text-gray-600 leading-relaxed text-sm italic">
+                      <h5 className="text-sm font-semibold text-foreground mb-2">Challenge:</h5>
+                      <p className="text-muted-foreground leading-relaxed text-sm italic">
                         "{testimonial.struggle}"
                       </p>
                     </div>
 
                     <div className="mb-4">
-                      <h5 className="text-sm font-semibold text-gray-800 mb-2">What would help:</h5>
-                      <p className="text-gray-600 leading-relaxed text-sm">
+                      <h5 className="text-sm font-semibold text-foreground mb-2">What would help:</h5>
+                      <p className="text-muted-foreground leading-relaxed text-sm">
                         "{testimonial.support}"
                       </p>
                     </div>
 
-                    <div className="bg-gradient-to-r from-sanjeevani-blue/10 to-sanjeevani-coral/10 rounded-lg p-3">
+                    <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg p-3">
                       <p className="text-sm font-semibold gradient-text">
                         {testimonial.highlight}
                       </p>
@@ -227,33 +227,33 @@ const TestimonialSection = () => {
         <div className="md:hidden">
           <Card className="testimonial-card max-w-md mx-auto">
             <div className="relative">
-              <Quote className="absolute top-0 right-4 w-8 h-8 text-sanjeevani-blue/20" />
+              <Quote className="absolute top-0 right-4 w-8 h-8 text-primary/20" />
 
               <div className="flex items-center mb-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-sanjeevani-blue to-sanjeevani-coral flex items-center justify-center text-2xl floating-element">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-2xl floating-element">
                   {testimonials[currentIndex].avatar}
                 </div>
                 <div className="ml-4">
-                  <h4 className="font-bold text-gray-800">Age {testimonials[currentIndex].ageRange}</h4>
-                  <p className="text-sm text-sanjeevani-blue font-medium">{testimonials[currentIndex].location}</p>
+                  <h4 className="font-bold text-foreground">Age {testimonials[currentIndex].ageRange}</h4>
+                  <p className="text-sm text-primary font-medium">{testimonials[currentIndex].location}</p>
                 </div>
               </div>
 
               <div className="mb-4">
-                <h5 className="text-sm font-semibold text-gray-800 mb-2">Challenge:</h5>
-                <p className="text-gray-600 leading-relaxed text-sm italic">
+                <h5 className="text-sm font-semibold text-foreground mb-2">Challenge:</h5>
+                <p className="text-muted-foreground leading-relaxed text-sm italic">
                   "{testimonials[currentIndex].struggle}"
                 </p>
               </div>
 
               <div className="mb-4">
-                <h5 className="text-sm font-semibold text-gray-800 mb-2">What would help:</h5>
-                <p className="text-gray-600 leading-relaxed text-sm">
+                <h5 className="text-sm font-semibold text-foreground mb-2">What would help:</h5>
+                <p className="text-muted-foreground leading-relaxed text-sm">
                   "{testimonials[currentIndex].support}"
                 </p>
               </div>
 
-              <div className="bg-gradient-to-r from-sanjeevani-blue/10 to-sanjeevani-coral/10 rounded-lg p-3 mb-4">
+              <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg p-3 mb-4">
                 <p className="text-sm font-semibold gradient-text">
                   {testimonials[currentIndex].highlight}
                 </p>
@@ -263,7 +263,7 @@ const TestimonialSection = () => {
                 {testimonials.map((_, index) => (
                   <div
                     key={index}
-                    className={`w-2 h-2 rounded-full transition-colors duration-300 ${index === currentIndex ? 'bg-sanjeevani-blue' : 'bg-gray-300'
+                    className={`w-2 h-2 rounded-full transition-colors duration-300 ${index === currentIndex ? 'bg-primary' : 'bg-muted'
                       }`}
                   />
                 ))}
@@ -276,7 +276,7 @@ const TestimonialSection = () => {
         <div className="text-center mt-16">
           <Button
             size="lg"
-            className="btn-3d bg-gradient-to-r from-sanjeevani-mint to-sanjeevani-emerald text-white hover:scale-105 transition-all duration-300 px-8 py-4 text-lg font-semibold rounded-2xl"
+            className="btn-3d bg-gradient-to-r from-primary to-accent text-white hover:scale-105 transition-all duration-300 px-8 py-4 text-lg font-semibold rounded-2xl"
           >
             Join Our LARS Community 🤝
           </Button>

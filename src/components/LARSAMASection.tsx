@@ -72,10 +72,10 @@ const LARSAMASection = () => {
 
   if (loading) {
     return (
-      <section id="lars-ama" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-50 via-purple-50 to-teal-50">
+      <section id="lars-ama" className="py-20 px-4 sm:px-6 lg:px-8 bg-background">
         <div className="max-w-7xl mx-auto text-center">
           <div className="animate-pulse">
-            <Bot className="h-16 w-16 mx-auto mb-4 text-sanjeevani-blue" />
+            <Bot className="h-16 w-16 mx-auto mb-4 text-primary" />
             <p className="text-muted-foreground">Loading chat interface...</p>
           </div>
         </div>
@@ -84,7 +84,7 @@ const LARSAMASection = () => {
   }
 
   return (
-    <section id="lars-ama" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary/5 via-white to-accent/5">
+    <section id="lars-ama" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary/5 via-background to-accent/5">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
@@ -103,7 +103,7 @@ const LARSAMASection = () => {
             <div className="flex justify-center mb-6">
               <div className="glass-card rounded-lg p-4 flex items-center gap-4">
                 <div className="flex items-center gap-3">
-                  <User className="h-5 w-5 text-sanjeevani-blue" />
+                  <User className="h-5 w-5 text-primary" />
                   <span className="text-sm text-muted-foreground">Signed in as: </span>
                   <span className="font-medium">{user.email}</span>
                 </div>
@@ -147,7 +147,7 @@ const LARSAMASection = () => {
                         <Button
                           key={index}
                           variant="outline"
-                          className="btn-clean text-sm hover:bg-sanjeevani-blue hover:text-white transition-all duration-200"
+                          className="btn-clean text-sm hover:bg-primary/90 hover:text-white transition-all duration-200"
                           onClick={() => handleSuggestedQuestion(question)}
                         >
                           "{question}"
@@ -236,7 +236,7 @@ const LARSAMASection = () => {
 
             <div className="grid md:grid-cols-3 gap-6">
               <div className="text-center">
-                <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl">📊</span>
                 </div>
                 <h4 className="font-semibold text-primary mb-2">Clinical Studies</h4>
@@ -244,7 +244,7 @@ const LARSAMASection = () => {
               </div>
 
               <div className="text-center">
-                <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl">🏥</span>
                 </div>
                 <h4 className="font-semibold text-primary mb-2">Expert Guidelines</h4>
@@ -252,7 +252,7 @@ const LARSAMASection = () => {
               </div>
 
               <div className="text-center">
-                <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                <div className="bg-accent/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl">⚡</span>
                 </div>
                 <h4 className="font-semibold text-primary mb-2">Real-time Updates</h4>
@@ -276,7 +276,7 @@ const LARSAMASection = () => {
               "Psychological Support",
               "Long-term Follow-up"
             ].map((area, index) => (
-              <div key={index} className="bg-white/50 rounded-lg p-4 text-center border border-primary/20">
+              <div key={index} className="bg-muted rounded-lg p-4 text-center border border-primary/20">
                 <p className="text-sm font-medium text-primary">{area}</p>
               </div>
             ))}

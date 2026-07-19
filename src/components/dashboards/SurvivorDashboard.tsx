@@ -136,7 +136,7 @@ const SurvivorDashboard = () => {
                                 <CardContent>
                                     <div className="space-y-3">
                                         {recentActivity.map((activity) => (
-                                            <div key={activity.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                            <div key={activity.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                                                 <div className="flex items-center space-x-3">
                                                     <div className="w-2 h-2 bg-primary rounded-full" />
                                                     <span className="text-sm">{activity.action}</span>
